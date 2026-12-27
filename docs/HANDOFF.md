@@ -45,3 +45,11 @@
 ## 備註
 
 - 轉正式版摘除 `Beta` 前：補齊 `locales.js` 全 18 語系 UI 與透過 [PERSONA-QA.md](../../webapp-kit/docs/PERSONA-QA.md) 驗貨；年度跨入 `2027-01-01` 後，UI 自動亮起 `#lawReviewBanner` 低調黃條並保持開放試算，屆時更新 `calc.js` Budget 2027 常數與 `LAW_META` 即可。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T13:57:22.908Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ie-paye-usc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ie-paye-usc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ie-paye-usc --sync --queue` 投遞至 `webApps` 待合批收錄。
