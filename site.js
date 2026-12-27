@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Stateless local calculator: allow update reload unless an edit flag blocks it.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof count === 'number' ? count === 0 : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

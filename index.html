@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="IE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ie-paye-usc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Ireland Budget 2025-2026 PAYE (20%/40%), USC (0.5%/2%/3%/8%), and PRSI Class A take-home salary calculator. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ie-paye-usc">
-  <meta property="og:description" content="ie-paye-usc — a simple offline counter for phones, tablets and desktops.">
-  <title>ie-paye-usc</title>
+  <meta property="og:title" content="IE PAYE, USC &amp; PRSI Calc">
+  <meta property="og:description" content="Calculate Ireland Budget 2025-2026 PAYE, USC, PRSI Class A, and net take-home pay offline.">
+  <title>IE PAYE, USC &amp; PRSI Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,304 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">ie-paye-usc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">IE PAYE, USC &amp; PRSI Calc</strong>
+          <span class="region-badge" dir="ltr">IE · 2025–26</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Irish Tax Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <div class="mobile-summary" aria-live="polite">
+      <div class="ms-main">
+        <span class="ms-label">Net Monthly</span>
+        <strong id="mobileNetMonthly" class="num" dir="ltr">€0.00</strong>
+      </div>
+      <div class="ms-meta num" dir="ltr">
+        <span id="mobileNetAnnual">€0 / yr</span>
+        <span id="mobileEffRate">0.0% tax</span>
+      </div>
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="Calculator sections">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Calculator</button>
+      <button id="tabPayslip" type="button" role="tab" aria-selected="false" aria-controls="panelPayslip" data-text="tabPayslip">Payslip &amp; Tax Math</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="left-col is-active" aria-labelledby="tabInputs">
+        <div class="card">
+          <div class="card-head">
+            <h1 class="card-title" data-text="grossSectionTitle">Gross Salary</h1>
+            <div class="mini-actions">
+              <button id="sampleBtn" type="button" class="btn-chip" data-text="loadSample">Sample €55k</button>
+              <button id="clearGrossBtn" type="button" class="btn-chip" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="grossInput" class="field-label" data-text="grossInputLabel">Annual Gross Salary (EUR)</label>
+            <div class="input-box">
+              <span class="currency-prefix" aria-hidden="true">€</span>
+              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="55000" placeholder="55000">
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick salary presets">
+              <button type="button" class="preset-btn" data-preset="35000">€35k</button>
+              <button type="button" class="preset-btn" data-preset="44000">€44k</button>
+              <button type="button" class="preset-btn" data-preset="55000">€55k</button>
+              <button type="button" class="preset-btn" data-preset="75000">€75k</button>
+              <button type="button" class="preset-btn" data-preset="100000">€100k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-subtitle" data-text="profileSectionTitle">Tax Profile (Ireland)</h2>
+
+          <div class="field-group">
+            <span class="field-label" data-text="taxYearLabel">Tax Year / Budget</span>
+            <div class="seg-grid cols-2" role="group" aria-label="Tax Year">
+              <button type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="year2026">2026 (Budget 2026)</button>
+              <button type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="year2025">2025 (Budget 2025)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="statusLabel">Civil Status &amp; 20% Cut-off</span>
+            <div class="seg-grid cols-2" role="group" aria-label="Civil Status">
+              <button type="button" class="seg-btn" data-status="single" aria-pressed="true" data-text="statusSingle">Single (€44k)</button>
+              <button type="button" class="seg-btn" data-status="singleParent" aria-pressed="false" data-text="statusSingleParent">Single Parent (€48k)</button>
+              <button type="button" class="seg-btn" data-status="marriedOne" aria-pressed="false" data-text="statusMarriedOne">Married 1-Inc (€53k)</button>
+              <button type="button" class="seg-btn" data-status="marriedTwo" aria-pressed="false" data-text="statusMarriedTwo">Married 2-Inc (€53k)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="prsiLabel">PRSI Class A Rate</span>
+            <div class="seg-grid cols-2" role="group" aria-label="PRSI Class A Rate">
+              <button type="button" class="seg-btn" data-prsi="4.35" aria-pressed="true" data-text="prsi435">4.35% (Oct 26+)</button>
+              <button type="button" class="seg-btn" data-prsi="4.2" aria-pressed="false" data-text="prsi42">4.2% (Oct 25–Sep 26)</button>
+              <button type="button" class="seg-btn" data-prsi="4.1" aria-pressed="false" data-text="prsi41">4.1% (Jan–Sep 25)</button>
+              <button type="button" class="seg-btn" data-prsi="0" aria-pressed="false" data-text="prsi0">0% (Exempt)</button>
+            </div>
+          </div>
+        </div>
+
+        <details id="reliefsDrawer" class="card reliefs-card">
+          <summary data-text="reliefsSummary">Credits, Pension &amp; USC Reliefs (Optional)</summary>
+          <div class="reliefs-body">
+            <div class="grid-2-inputs">
+              <div class="field-group">
+                <label for="pensionInput" class="field-label" data-text="pensionLabel">Pension Contribution (% of gross)</label>
+                <div class="input-box">
+                  <input id="pensionInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
+                  <span class="unit-suffix" aria-hidden="true">%</span>
+                </div>
+                <small class="hint" data-text="pensionHint">Reduces PAYE taxable income only (not USC or PRSI).</small>
+              </div>
+
+              <div class="field-group">
+                <label for="extraCreditsInput" class="field-label" data-text="extraCreditsLabel">Extra Annual Tax Credits (EUR)</label>
+                <div class="input-box">
+                  <span class="currency-prefix" aria-hidden="true">€</span>
+                  <input id="extraCreditsInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
+                </div>
+                <small class="hint" data-text="extraCreditsHint">e.g. Rent Tax Credit (€1,000 single / €2,000 married) or flat-rate expenses.</small>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="customSrcopInput" class="field-label" data-text="customSrcopLabel">Custom 20% Rate Band (EUR, blank = standard)</label>
+              <div class="input-box">
+                <span class="currency-prefix" aria-hidden="true">€</span>
+                <input id="customSrcopInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="" placeholder="Standard">
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="medicalCardToggle" type="checkbox">
+              <span data-text="medicalCardLabel">Full Medical Card or Age 70+ (2% max USC if income ≤ €60,000)</span>
+            </label>
+
+            <label class="check-row">
+              <input id="prsiTaperToggle" type="checkbox" checked>
+              <span data-text="prsiTaperLabel">Apply PRSI Class A weekly credit (€352–€424/wk taper)</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelPayslip" class="right-col" aria-labelledby="tabPayslip">
+        <div class="print-only-header">
+          <div class="print-title">Republic of Ireland · PAYE, USC &amp; PRSI Payslip Estimate</div>
+          <div id="printProfileLine" class="print-meta"></div>
+        </div>
+
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-top">
+            <div>
+              <span class="field-label" data-text="heroNetLabel">Estimated Net Take-Home</span>
+              <output id="heroNetOutput" class="hero-output num" dir="ltr">€0.00</output>
+            </div>
+            <div class="period-switch" role="group" aria-label="Pay period">
+              <button type="button" class="period-btn" data-period="annual" aria-pressed="false" data-text="freqAnnual">Annual</button>
+              <button type="button" class="period-btn" data-period="monthly" aria-pressed="true" data-text="freqMonthly">Monthly</button>
+              <button type="button" class="period-btn" data-period="fortnightly" aria-pressed="false" data-text="freqFortnightly">Bi-weekly</button>
+              <button type="button" class="period-btn" data-period="weekly" aria-pressed="false" data-text="freqWeekly">Weekly</button>
+            </div>
+          </div>
+
+          <div id="heroSubLine" class="hero-sub num" dir="ltr"></div>
+
+          <div class="alloc-wrap" aria-hidden="true">
+            <div id="barNet" class="alloc-seg seg-net"></div>
+            <div id="barPaye" class="alloc-seg seg-paye"></div>
+            <div id="barUsc" class="alloc-seg seg-usc"></div>
+            <div id="barPrsi" class="alloc-seg seg-prsi"></div>
+            <div id="barPension" class="alloc-seg seg-pension"></div>
+          </div>
+          <div class="alloc-legend num" dir="ltr">
+            <span><i class="dot dot-net"></i><span data-text="legendNet">Net</span> <b id="pctNet">0%</b></span>
+            <span><i class="dot dot-paye"></i><span data-text="legendPaye">PAYE</span> <b id="pctPaye">0%</b></span>
+            <span><i class="dot dot-usc"></i><span data-text="legendUsc">USC</span> <b id="pctUsc">0%</b></span>
+            <span><i class="dot dot-prsi"></i><span data-text="legendPrsi">PRSI</span> <b id="pctPrsi">0%</b></span>
+            <span id="legendPensionWrap" hidden><i class="dot dot-pension"></i><span data-text="legendPension">Pension</span> <b id="pctPension">0%</b></span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <span data-text="kpiEffective">Effective Tax</span>
+              <strong id="kpiEffectiveVal" class="num" dir="ltr">0.0%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span data-text="kpiMarginal">Marginal Rate</span>
+              <strong id="kpiMarginalVal" class="num" dir="ltr">0.0%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span data-text="kpiCredits">Tax Credits</span>
+              <strong id="kpiCreditsVal" class="num" dir="ltr">€4,000</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="payslipSheet" class="card table-card">
+          <div class="card-head">
+            <h2 class="card-subtitle" data-text="payslipTitle">Payslip Breakdown</h2>
+            <span id="activeBandPill" class="band-pill num" dir="ltr">20% to €44,000</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colItem">Component</th>
+                  <th scope="col" class="num-col" data-text="colAnnual">Annual</th>
+                  <th scope="col" class="num-col" data-text="colMonthly">Monthly</th>
+                  <th scope="col" class="num-col" data-text="colWeekly">Weekly</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-text="rowGross">Gross Pay</th>
+                  <td id="tblGrossAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblGrossMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblGrossWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr id="rowPensionTr" hidden>
+                  <th scope="row" data-text="rowPension">Pension (Pre-tax)</th>
+                  <td id="tblPensionAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPensionMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPensionWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowPaye">PAYE Income Tax</th>
+                  <td id="tblPayeAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPayeMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPayeWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowUsc">USC</th>
+                  <td id="tblUscAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblUscMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblUscWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowPrsi">PRSI Class A</th>
+                  <td id="tblPrsiAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPrsiMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPrsiWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr class="total-row">
+                  <th scope="row" data-text="rowNet">Net Take-Home</th>
+                  <td id="tblNetAnnual" class="num-col num accent-text" dir="ltr"></td>
+                  <td id="tblNetMonthly" class="num-col num accent-text" dir="ltr"></td>
+                  <td id="tblNetWeekly" class="num-col num accent-text" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="math-box">
+            <div class="math-head" data-text="mathTitle">Band &amp; Credit Math</div>
+            <ul id="mathList" class="math-list num" dir="ltr"></ul>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="copySummaryBtn" type="button" class="btn-primary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+            <span data-text="printA4">Print / A4</span>
+          </button>
+          <button id="csvBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Irish Tax Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
+    <button id="share" type="button" data-text="share">Share</button>
+    <div class="lang-row" hidden>
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Ireland 2025–2026 Rules &amp; Sources</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Disclaimer &amp; Applicable Region</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +345,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-paye-usc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-paye-usc&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

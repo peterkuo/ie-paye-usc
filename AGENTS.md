@@ -22,4 +22,8 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區與分類**：**(A) 類硬法規地區限定**（`data-region="IE"`，愛爾蘭共和國 PAYE 薪資實領稅務試算）。
+- **語言與頂列（R127）**：`v001 · Beta` 採單語 `en`（`APP_LANGS = ['en']`），依 R127 強制隱藏 `#language`（`<header>` 與「？」彈窗內皆不顯示語言選單），轉正式版前再補齊全 18 語 UI。`tools/directory-names.json` 已填齊全部 18 語系簡短名稱並註明適用地區。
+- **法規常數與到期機制（R130）**：`calc.js` 匯出 `LAW_META`（`region: 'IE'`, `taxYear: '2025-2026'`, `effectiveFrom: '2025-01-01'`, `reviewDue: '2027-01-01'`），以 `Date.UTC()` 比對系統日期；逾期時顯示 `#lawReviewBanner` 低調黃條並維持開放試算。
+- **整數歐分精算（R132）**：全金額以整數歐分（1 EUR = 100 cents）計算，`net + paye + usc + prsi + pension === gross` 零尾差守恆。
+- **雙導流與列印（R110 / R053 / R161）**：`#moreApps` 僅置於「？」彈窗 `<footer>`；屬個人隱私試算，`#share` 收進「？」頂端；R105 限縮 `@media screen` 並於 `@media print` 獨立保護 `[hidden]`，任一分頁皆可直出乾淨 A4 報表。

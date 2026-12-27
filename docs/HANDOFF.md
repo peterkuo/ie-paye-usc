@@ -1,41 +1,47 @@
 # ie-paye-usc 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與發布狀態
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案 Slug**：`ie-paye-usc`
+- **顯示名稱**：IE PAYE, USC & PRSI Calc（繁中：愛爾蘭 PAYE 與 USC 實領計算機）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定**，`data-region="IE"`（Republic of Ireland）
+- **目前版本**：`v001 · Beta`（`version.js` = `'v001'`）
+- **語系狀態**：Beta 期單語 `en`（`APP_LANGS = ['en']`），依 R127 隱藏 `#language`；`tools/directory-names.json` 已填齊全部 18 語系名稱並註明愛爾蘭地區。
+- **發布狀態**：已完成本機建置、硬防線驗收、評審團 2.1 雙輪閉環與本機乾淨 `git commit`（未建 GitHub 倉／未推送）。**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。
 
-## 預覽編號
+## 驗收與評審團 2.1 紀錄（2026-12-27）
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+| 檢查項目 | 結果 | 備註 |
+| --- | --- | --- |
+| `node tools/icons.mjs` | 通過 | 客製祖母綠 `#1d5c46`＋歐元階梯條紋 PNG 圖示（180/192/512） |
+| `node tools/prepare-preview.mjs` | 通過 | 編版 `v001` 並重建 `offline.html` |
+| `node --test tools/verify.mjs` | **19/19 通過** | 含 `LAW_META`、`Date.UTC` 逾期比對、Budget 2025/2026、PRSI A0/AX/A1、整數歐分守恆、18 語 `directory-names.json`、離線白名單、SW 快取 |
+| `stability-lint.mjs . --strict` | **0 error / 0 warn** | 全數 R105/R110/R127/R130/R161/R170/R190/R196 通過 |
+| `stability-smoke.mjs ie-paye-usc` | **8/8 關通過** | 含毀損 `localStorage` 自癒、三視口零溢位、無遮擋與快速點擊測試 |
+| **評審團 2.1（Round 1 → Round 2）** | **87 → 94 / 100（通過）** | 第 1 輪發現手機 `.mobile-summary` 折行與 `@media print` 漏 `[hidden]`（2 項 P1）；修繕後第 2 輪複驗 **94/100**、**0 P0 / 0 P1 / 0 P2**、合規全數 Pass |
+| 雙端實測尺寸 | 通過 | 桌機 `1280×800`（`sh=803, sw=1265, headerH=44`）；手機 `390×844`（Tab1 `sh=853`, Tab2 `sh=1051`, `sw=390`, `headerH=44`） |
 
-## 歷史版本
+## 18 語系公開清單一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **en**: Calculate Ireland Budget 2025–2026 PAYE, USC, PRSI Class A, and net take-home pay locally offline.
+- **zh-TW**: 離線試算愛爾蘭 2025–2026 年度 PAYE 所得稅、USC 社會捐、PRSI A 級與實領薪資。
+- **zh-CN**: 离线测算爱尔兰 2025–2026 年度 PAYE 所得税、USC 社会捐、PRSI A 级与实发薪资。
+- **ja**: アイルランド 2025–2026 年度の PAYE 所得税・USC・PRSI Class A と手取り給与をオフラインで試算。
+- **ko**: 아일랜드 2025–2026 회계연도 PAYE·USC·PRSI A등급 공제 및 실수령 급여를 오프라인으로 계산합니다.
+- **es**: Calcula sin conexión tu salario neto en Irlanda (2025–2026) tras PAYE, USC y PRSI Clase A.
+- **pt**: Calcule offline o salário líquido na Irlanda (2025–2026) com descontos de PAYE, USC e PRSI Classe A.
+- **fr**: Calculez hors ligne votre salaire net en Irlande (2025–2026) après PAYE, USC et PRSI Classe A.
+- **de**: Berechnen Sie Ihr irisches Nettogehalt (2025–2026) inklusive PAYE, USC und PRSI Klasse A offline.
+- **it**: Calcola offline lo stipendio netto in Irlanda (2025–2026) con PAYE, USC e PRSI Classe A.
+- **ru**: Офлайн-расчёт чистой зарплаты в Ирландии (2025–2026) с учётом PAYE, USC и PRSI Class A.
+- **tr**: İrlanda 2025–2026 PAYE, USC, PRSI Sınıf A kesintilerini ve net maaşınızı çevrimdışı hesaplayın.
+- **ar**: احسب صافي الراتب في أيرلندا (2025–2026) مع ضريبة PAYE وUSC وPRSI الفئة A دون اتصال بالإنترنت.
+- **hi**: आयरलैंड बजट 2025–2026 के PAYE, USC और PRSI Class A कटौती के बाद शुद्ध वेतन ऑफ़लाइन गणना करें।
+- **bn**: আয়ারল্যান্ড ২০২৫–২০২৬ বাজেটের PAYE, USC ও PRSI Class A বাদে নিট বেতন অফলাইনে হিসাব করুন।
+- **id**: Hitung gaji bersih Irlandia (2025–2026) setelah potongan PAYE, USC, dan PRSI Kelas A secara luring.
+- **vi**: Tính lương thực nhận tại Ireland (2025–2026) sau khấu trừ PAYE, USC và PRSI Hạng A ngoại tuyến.
+- **th**: คำนวณเงินเดือนสุทธิไอร์แลนด์ (2025–2026) หลังหัก PAYE, USC และ PRSI Class A แบบออฟไลน์
 
-## 正式站瀏覽統計
+## 備註
 
-- 使用 taione 的 GoatCounter，限定正式站 /ie-paye-usc/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 ie-paye-usc 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- 轉正式版摘除 `Beta` 前：補齊 `locales.js` 全 18 語系 UI 與透過 [PERSONA-QA.md](../../webapp-kit/docs/PERSONA-QA.md) 驗貨；年度跨入 `2027-01-01` 後，UI 自動亮起 `#lawReviewBanner` 低調黃條並保持開放試算，屆時更新 `calc.js` Budget 2027 常數與 `LAW_META` 即可。

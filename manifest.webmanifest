@@ -1,6 +1,6 @@
 {
-  "name": "ie-paye-usc",
-  "short_name": "ie-paye-usc",
+  "name": "IE PAYE, USC & PRSI Calc",
+  "short_name": "IE PAYE Calc",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
