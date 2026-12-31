@@ -1,0 +1,2274 @@
+<!doctype html>
+<html lang="en" data-region="IE">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Ireland Budget 2025-2026 PAYE (20%/40%), USC (0.5%/2%/3%/8%), and PRSI Class A take-home salary calculator. 100% local and offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IE PAYE, USC &amp; PRSI Calc">
+  <meta property="og:description" content="Calculate Ireland Budget 2025-2026 PAYE, USC, PRSI Class A, and net take-home pay offline.">
+  <title>IE PAYE, USC &amp; PRSI Calc</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2a24;
+  --muted: #55625a;
+  --accent: #1d5c46;
+  --accent-soft: #e6efe9;
+  --paye: #3b6387;
+  --usc: #b07419;
+  --prsi: #a65246;
+  --pension: #6a6486;
+  --warn-ink: #7d4c00;
+  --warn-bg: #fdf4dc;
+  --warn-line: #e9d295;
+  --line: #e2dfd4;
+  --soft: #ebe8dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.42 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+:root { --top-gap: 24px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(18px, 3svh, 36px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 10px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.beta-tag { font-weight: 500; }
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  padding: 8px 11px;
+  cursor: pointer;
+}
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button:active { filter: brightness(0.93); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn-ink);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.mobile-summary {
+  display: none;
+}
+
+.mobile-tabs {
+  display: none;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 396px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+.left-col, .right-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.right-col {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-title, .card-subtitle {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.mini-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-chip {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.currency-prefix, .unit-suffix {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  flex: 1 1 auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg-grid {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seg-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: center;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.reliefs-card {
+  padding: 0;
+}
+
+.reliefs-card summary {
+  list-style: none;
+  padding: 12px 14px;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reliefs-card summary::after {
+  content: '+';
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.reliefs-card[open] summary::after {
+  content: '−';
+}
+
+.reliefs-body {
+  padding: 0 14px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.grid-2-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hint {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.hero-card {
+  gap: 9px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-output {
+  display: block;
+  font-size: clamp(1.75rem, 3.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.period-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.period-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.period-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.hero-sub {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.alloc-wrap {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 1px;
+}
+
+.alloc-seg {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.seg-net, .dot-net { background: var(--accent); }
+.seg-paye, .dot-paye { background: var(--paye); }
+.seg-usc, .dot-usc { background: var(--usc); }
+.seg-prsi, .dot-prsi { background: var(--prsi); }
+.seg-pension, .dot-pension { background: var(--pension); }
+
+.alloc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.alloc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.alloc-legend b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.kpi-cell span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.kpi-cell strong {
+  font-size: 0.92rem;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.accent-text { color: var(--accent); }
+
+.band-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.breakdown-table th, .breakdown-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.breakdown-table th.num-col, .breakdown-table td.num-col {
+  text-align: right;
+}
+
+.breakdown-table thead th {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.breakdown-table tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+
+.breakdown-table tr.total-row th, .breakdown-table tr.total-row td {
+  border-bottom: 0;
+  border-top: 2px solid var(--line);
+  font-weight: 700;
+  padding-top: 8px;
+}
+
+.math-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.math-head {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.math-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.77rem;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+.print-only-header {
+  display: none;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #1f2a2455; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.3rem; font-size: 0.95rem; }
+dialog p { margin: 0.25rem 0; font-size: 0.9rem; line-height: 1.48; }
+
+.help-section {
+  border-top: 1px solid var(--line);
+  margin-top: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  background: var(--soft);
+  font-weight: 600;
+}
+
+#offline {
+  display: block;
+  margin-top: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.2rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary { color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; margin-top: 0.8rem; padding: 8px 12px; border-radius: 10px; background: var(--soft); }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 0.9rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 1;
+}
+
+#undoBtn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 859px) {
+  .mobile-summary {
+    position: sticky;
+    top: 4px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 14px #1f2a2410;
+  }
+
+  .ms-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .ms-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.15;
+  }
+
+  .ms-main strong {
+    font-size: 1.05rem;
+    color: var(--accent);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .ms-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.25;
+  }
+
+  .breakdown-table {
+    font-size: 0.76rem;
+  }
+
+  .breakdown-table th, .breakdown-table td {
+    padding: 6px 3px;
+  }
+
+  .mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mobile-tabs button {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.86rem;
+    font-weight: 600;
+    min-height: 44px;
+  }
+
+  .mobile-tabs button[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .right-col {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .left-col:not(.is-active),
+  .right-col:not(.is-active) {
+    display: none;
+  }
+
+  .grid-2-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  [hidden] { display: none !important; }
+  body { background: #fff; padding: 0; display: block; }
+  main { width: 100%; max-width: none; }
+  .topbar, .mobile-summary, .mobile-tabs, .left-col, .action-bar, dialog, #toast { display: none !important; }
+  .workspace { display: block; }
+  .right-col, .right-col:not(.is-active) { display: grid !important; position: static; max-height: none; overflow: visible; gap: 10px; }
+  .print-only-header { display: block; border-bottom: 2px solid #1f2a24; padding-bottom: 6px; margin-bottom: 4px; }
+  .print-title { font-size: 1.15rem; font-weight: 700; }
+  .print-meta { font-size: 0.85rem; color: #55625a; margin-top: 2px; }
+  .card { border: 1px solid #ccc; break-inside: avoid; }
+  .period-switch { display: none !important; }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">IE PAYE, USC &amp; PRSI Calc</strong>
+          <span class="region-badge" dir="ltr">IE · 2025–26</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Irish Tax Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <div class="mobile-summary" aria-live="polite">
+      <div class="ms-main">
+        <span class="ms-label">Net Monthly</span>
+        <strong id="mobileNetMonthly" class="num" dir="ltr">€0.00</strong>
+      </div>
+      <div class="ms-meta num" dir="ltr">
+        <span id="mobileNetAnnual">€0 / yr</span>
+        <span id="mobileEffRate">0.0% tax</span>
+      </div>
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="Calculator sections">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Calculator</button>
+      <button id="tabPayslip" type="button" role="tab" aria-selected="false" aria-controls="panelPayslip" data-text="tabPayslip">Payslip &amp; Tax Math</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="left-col is-active" aria-labelledby="tabInputs">
+        <div class="card">
+          <div class="card-head">
+            <h1 class="card-title" data-text="grossSectionTitle">Gross Salary</h1>
+            <div class="mini-actions">
+              <button id="sampleBtn" type="button" class="btn-chip" data-text="loadSample">Sample €55k</button>
+              <button id="clearGrossBtn" type="button" class="btn-chip" data-text="clear">Clear</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="grossInput" class="field-label" data-text="grossInputLabel">Annual Gross Salary (EUR)</label>
+            <div class="input-box">
+              <span class="currency-prefix" aria-hidden="true">€</span>
+              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="55000" placeholder="55000">
+            </div>
+            <div class="preset-row" role="group" aria-label="Quick salary presets">
+              <button type="button" class="preset-btn" data-preset="35000">€35k</button>
+              <button type="button" class="preset-btn" data-preset="44000">€44k</button>
+              <button type="button" class="preset-btn" data-preset="55000">€55k</button>
+              <button type="button" class="preset-btn" data-preset="75000">€75k</button>
+              <button type="button" class="preset-btn" data-preset="100000">€100k</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-subtitle" data-text="profileSectionTitle">Tax Profile (Ireland)</h2>
+
+          <div class="field-group">
+            <span class="field-label" data-text="taxYearLabel">Tax Year / Budget</span>
+            <div class="seg-grid cols-2" role="group" aria-label="Tax Year">
+              <button type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="year2026">2026 (Budget 2026)</button>
+              <button type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="year2025">2025 (Budget 2025)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="statusLabel">Civil Status &amp; 20% Cut-off</span>
+            <div class="seg-grid cols-2" role="group" aria-label="Civil Status">
+              <button type="button" class="seg-btn" data-status="single" aria-pressed="true" data-text="statusSingle">Single (€44k)</button>
+              <button type="button" class="seg-btn" data-status="singleParent" aria-pressed="false" data-text="statusSingleParent">Single Parent (€48k)</button>
+              <button type="button" class="seg-btn" data-status="marriedOne" aria-pressed="false" data-text="statusMarriedOne">Married 1-Inc (€53k)</button>
+              <button type="button" class="seg-btn" data-status="marriedTwo" aria-pressed="false" data-text="statusMarriedTwo">Married 2-Inc (€53k)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label" data-text="prsiLabel">PRSI Class A Rate</span>
+            <div class="seg-grid cols-2" role="group" aria-label="PRSI Class A Rate">
+              <button type="button" class="seg-btn" data-prsi="4.35" aria-pressed="true" data-text="prsi435">4.35% (Oct 26+)</button>
+              <button type="button" class="seg-btn" data-prsi="4.2" aria-pressed="false" data-text="prsi42">4.2% (Oct 25–Sep 26)</button>
+              <button type="button" class="seg-btn" data-prsi="4.1" aria-pressed="false" data-text="prsi41">4.1% (Jan–Sep 25)</button>
+              <button type="button" class="seg-btn" data-prsi="0" aria-pressed="false" data-text="prsi0">0% (Exempt)</button>
+            </div>
+          </div>
+        </div>
+
+        <details id="reliefsDrawer" class="card reliefs-card">
+          <summary data-text="reliefsSummary">Credits, Pension &amp; USC Reliefs (Optional)</summary>
+          <div class="reliefs-body">
+            <div class="grid-2-inputs">
+              <div class="field-group">
+                <label for="pensionInput" class="field-label" data-text="pensionLabel">Pension Contribution (% of gross)</label>
+                <div class="input-box">
+                  <input id="pensionInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
+                  <span class="unit-suffix" aria-hidden="true">%</span>
+                </div>
+                <small class="hint" data-text="pensionHint">Reduces PAYE taxable income only (not USC or PRSI).</small>
+              </div>
+
+              <div class="field-group">
+                <label for="extraCreditsInput" class="field-label" data-text="extraCreditsLabel">Extra Annual Tax Credits (EUR)</label>
+                <div class="input-box">
+                  <span class="currency-prefix" aria-hidden="true">€</span>
+                  <input id="extraCreditsInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
+                </div>
+                <small class="hint" data-text="extraCreditsHint">e.g. Rent Tax Credit (€1,000 single / €2,000 married) or flat-rate expenses.</small>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="customSrcopInput" class="field-label" data-text="customSrcopLabel">Custom 20% Rate Band (EUR, blank = standard)</label>
+              <div class="input-box">
+                <span class="currency-prefix" aria-hidden="true">€</span>
+                <input id="customSrcopInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="" placeholder="Standard">
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="medicalCardToggle" type="checkbox">
+              <span data-text="medicalCardLabel">Full Medical Card or Age 70+ (2% max USC if income ≤ €60,000)</span>
+            </label>
+
+            <label class="check-row">
+              <input id="prsiTaperToggle" type="checkbox" checked>
+              <span data-text="prsiTaperLabel">Apply PRSI Class A weekly credit (€352–€424/wk taper)</span>
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelPayslip" class="right-col" aria-labelledby="tabPayslip">
+        <div class="print-only-header">
+          <div class="print-title">Republic of Ireland · PAYE, USC &amp; PRSI Payslip Estimate</div>
+          <div id="printProfileLine" class="print-meta"></div>
+        </div>
+
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-top">
+            <div>
+              <span class="field-label" data-text="heroNetLabel">Estimated Net Take-Home</span>
+              <output id="heroNetOutput" class="hero-output num" dir="ltr">€0.00</output>
+            </div>
+            <div class="period-switch" role="group" aria-label="Pay period">
+              <button type="button" class="period-btn" data-period="annual" aria-pressed="false" data-text="freqAnnual">Annual</button>
+              <button type="button" class="period-btn" data-period="monthly" aria-pressed="true" data-text="freqMonthly">Monthly</button>
+              <button type="button" class="period-btn" data-period="fortnightly" aria-pressed="false" data-text="freqFortnightly">Bi-weekly</button>
+              <button type="button" class="period-btn" data-period="weekly" aria-pressed="false" data-text="freqWeekly">Weekly</button>
+            </div>
+          </div>
+
+          <div id="heroSubLine" class="hero-sub num" dir="ltr"></div>
+
+          <div class="alloc-wrap" aria-hidden="true">
+            <div id="barNet" class="alloc-seg seg-net"></div>
+            <div id="barPaye" class="alloc-seg seg-paye"></div>
+            <div id="barUsc" class="alloc-seg seg-usc"></div>
+            <div id="barPrsi" class="alloc-seg seg-prsi"></div>
+            <div id="barPension" class="alloc-seg seg-pension"></div>
+          </div>
+          <div class="alloc-legend num" dir="ltr">
+            <span><i class="dot dot-net"></i><span data-text="legendNet">Net</span> <b id="pctNet">0%</b></span>
+            <span><i class="dot dot-paye"></i><span data-text="legendPaye">PAYE</span> <b id="pctPaye">0%</b></span>
+            <span><i class="dot dot-usc"></i><span data-text="legendUsc">USC</span> <b id="pctUsc">0%</b></span>
+            <span><i class="dot dot-prsi"></i><span data-text="legendPrsi">PRSI</span> <b id="pctPrsi">0%</b></span>
+            <span id="legendPensionWrap" hidden><i class="dot dot-pension"></i><span data-text="legendPension">Pension</span> <b id="pctPension">0%</b></span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <span data-text="kpiEffective">Effective Tax</span>
+              <strong id="kpiEffectiveVal" class="num" dir="ltr">0.0%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span data-text="kpiMarginal">Marginal Rate</span>
+              <strong id="kpiMarginalVal" class="num" dir="ltr">0.0%</strong>
+            </div>
+            <div class="kpi-cell">
+              <span data-text="kpiCredits">Tax Credits</span>
+              <strong id="kpiCreditsVal" class="num" dir="ltr">€4,000</strong>
+            </div>
+          </div>
+        </div>
+
+        <div id="payslipSheet" class="card table-card">
+          <div class="card-head">
+            <h2 class="card-subtitle" data-text="payslipTitle">Payslip Breakdown</h2>
+            <span id="activeBandPill" class="band-pill num" dir="ltr">20% to €44,000</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colItem">Component</th>
+                  <th scope="col" class="num-col" data-text="colAnnual">Annual</th>
+                  <th scope="col" class="num-col" data-text="colMonthly">Monthly</th>
+                  <th scope="col" class="num-col" data-text="colWeekly">Weekly</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row" data-text="rowGross">Gross Pay</th>
+                  <td id="tblGrossAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblGrossMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblGrossWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr id="rowPensionTr" hidden>
+                  <th scope="row" data-text="rowPension">Pension (Pre-tax)</th>
+                  <td id="tblPensionAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPensionMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPensionWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowPaye">PAYE Income Tax</th>
+                  <td id="tblPayeAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPayeMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPayeWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowUsc">USC</th>
+                  <td id="tblUscAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblUscMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblUscWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <th scope="row" data-text="rowPrsi">PRSI Class A</th>
+                  <td id="tblPrsiAnnual" class="num-col num" dir="ltr"></td>
+                  <td id="tblPrsiMonthly" class="num-col num" dir="ltr"></td>
+                  <td id="tblPrsiWeekly" class="num-col num" dir="ltr"></td>
+                </tr>
+                <tr class="total-row">
+                  <th scope="row" data-text="rowNet">Net Take-Home</th>
+                  <td id="tblNetAnnual" class="num-col num accent-text" dir="ltr"></td>
+                  <td id="tblNetMonthly" class="num-col num accent-text" dir="ltr"></td>
+                  <td id="tblNetWeekly" class="num-col num accent-text" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="math-box">
+            <div class="math-head" data-text="mathTitle">Band &amp; Credit Math</div>
+            <ul id="mathList" class="math-list num" dir="ltr"></ul>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="copySummaryBtn" type="button" class="btn-primary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy summary</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+            <span data-text="printA4">Print / A4</span>
+          </button>
+          <button id="csvBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Irish Tax Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+    <div class="lang-row" hidden>
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Ireland 2025–2026 Rules &amp; Sources</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Disclaimer &amp; Applicable Region</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-paye-usc&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const APP_LANGS = ['en'];
+
+const messages = {
+  en: {
+    name: 'English',
+    appTitle: 'IE PAYE, USC & PRSI Calc',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help & Irish Tax Rules',
+    close: 'Close',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    feedback: 'Report issue / suggestion / wish',
+    moreApps: 'More apps by TaiOne ↗',
+    moreAppsAria: 'More apps by TaiOne (opens in a new tab)',
+    share: 'Share',
+    shareCopied: 'Link copied.',
+    shareFailed: 'Unable to share or copy the link.',
+    clear: 'Clear',
+    reset: 'Reset',
+    undo: 'Undo',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.',
+    tabInputs: 'Calculator',
+    tabPayslip: 'Payslip & Tax Math',
+    reviewDueNotice: 'Tax rates shown are for Ireland Budget 2025–2026 (review due {date}). Please verify latest Revenue.ie announcements; calculation remains open.',
+    grossSectionTitle: 'Gross Salary',
+    grossInputLabel: 'Annual Gross Salary (EUR)',
+    inputFreqLabel: 'Input as',
+    freqAnnual: 'Annual',
+    freqMonthly: 'Monthly',
+    freqFortnightly: 'Bi-weekly',
+    freqWeekly: 'Weekly',
+    loadSample: 'Sample €55k',
+    profileSectionTitle: 'Tax Profile (Ireland)',
+    taxYearLabel: 'Tax Year / Budget',
+    year2026: '2026 (Budget 2026)',
+    year2025: '2025 (Budget 2025)',
+    statusLabel: 'Civil Status & 20% Cut-off',
+    statusSingle: 'Single (€44k)',
+    statusSingleParent: 'Single Parent (€48k)',
+    statusMarriedOne: 'Married 1-Inc (€53k)',
+    statusMarriedTwo: 'Married 2-Inc (€53k)',
+    prsiLabel: 'PRSI Class A Rate',
+    prsi435: '4.35% (Oct 26+)',
+    prsi42: '4.2% (Oct 25–Sep 26)',
+    prsi41: '4.1% (Jan–Sep 25)',
+    prsi0: '0% (Exempt)',
+    reliefsSummary: 'Credits, Pension & USC Reliefs (Optional)',
+    pensionLabel: 'Pension Contribution (% of gross)',
+    pensionHint: 'Reduces PAYE taxable income only (not USC or PRSI).',
+    extraCreditsLabel: 'Extra Annual Tax Credits (EUR)',
+    extraCreditsHint: 'e.g. Rent Tax Credit (€1,000 single / €2,000 married) or flat-rate expenses.',
+    customSrcopLabel: 'Custom 20% Rate Band (EUR, blank = standard)',
+    medicalCardLabel: 'Full Medical Card or Age 70+ (2% max USC if income ≤ €60,000)',
+    prsiTaperLabel: 'Apply PRSI Class A weekly credit (€352–€424/wk taper)',
+    heroNetLabel: 'Estimated Net Take-Home',
+    kpiEffective: 'Effective Tax',
+    kpiMarginal: 'Marginal Rate',
+    kpiCredits: 'Tax Credits',
+    legendNet: 'Net',
+    legendPaye: 'PAYE',
+    legendUsc: 'USC',
+    legendPrsi: 'PRSI',
+    legendPension: 'Pension',
+    payslipTitle: 'Payslip Breakdown',
+    colItem: 'Component',
+    colAnnual: 'Annual',
+    colMonthly: 'Monthly',
+    colWeekly: 'Weekly',
+    rowGross: 'Gross Pay',
+    rowPension: 'Pension (Pre-tax)',
+    rowPaye: 'PAYE Income Tax',
+    rowUsc: 'USC',
+    rowPrsi: 'PRSI Class A',
+    rowTotalTax: 'Total Tax & PRSI',
+    rowNet: 'Net Take-Home',
+    mathTitle: 'Band & Credit Math',
+    copySummary: 'Copy summary',
+    printA4: 'Print / A4',
+    exportCsv: 'CSV',
+    summaryCopied: 'Payslip summary copied.',
+    csvExported: 'CSV downloaded.',
+    sampleLoaded: 'Loaded €55,000 sample.',
+    resetDone: 'Reset to €55,000 default.',
+    clearedDone: 'Salary cleared to €0.',
+    disclaimerShort: 'For estimation only · Not formal tax or legal advice · Based on Ireland Budget 2025–2026 (Revenue Commissioners & Dept. of Social Protection).',
+    rulesHeading: 'Ireland 2025–2026 Rules & Sources',
+    rulesBody1: 'PAYE: 20% standard rate up to €44,000 (Single), €48,000 (Single Parent), or €53,000 (Married 1-Income / 2-Income cap), and 40% above. Default credits include €2,000 Personal + €2,000 Employee PAYE Credit (€1,900 SPCCC for Single Parent; €4,000 Personal for Married 1-Income).',
+    rulesBody2: 'USC: Exempt if gross ≤ €13,000. Otherwise 0.5% to €12,012; 2% to €28,700 (2026) or €27,382 (2025); 3% to €70,044; 8% above. PRSI Class A: €0 up to €352/wk, tapered credit €352.01–€424/wk, then 4.1% / 4.2% / 4.35% depending on effective period.',
+    disclaimerHeading: 'Disclaimer & Applicable Region',
+    disclaimerBody: 'Applicable to Republic of Ireland (IE) PAYE employment income only. Provided strictly for local estimation and planning; this does not constitute formal tax, payroll, or legal advice. Source: Revenue Commissioners (revenue.ie) & Dept. of Social Protection (gov.ie), Tax Years 2025–2026.'
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const base = String(tag).toLowerCase().replaceAll('_', '-').split('-')[0];
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Ireland Budget 2025-2026 PAYE, USC & PRSI Class A calculation engine.
+// All monetary amounts are stored and computed in integer euro cents (1 EUR = 100 cents).
+
+const LAW_META = Object.freeze({
+  region: 'IE',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Revenue Commissioners & Dept. of Social Protection (Ireland)',
+  officialUrl: 'https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/tax-relief-charts/index.aspx'
+});
+
+const MAX_ANNUAL_CENTS = 100_000_000; // EUR 1,000,000.00
+const DEFAULT_ANNUAL_CENTS = 5_500_000; // EUR 55,000.00
+
+const TAX_YEARS = Object.freeze({
+  '2026': Object.freeze({
+    id: '2026',
+    label: 'Budget 2026',
+    stdRatePct: 20,
+    highRatePct: 40,
+    uscExemptionCents: 1_300_000,
+    uscReducedCeilingCents: 6_000_000,
+    uscBands: Object.freeze([
+      Object.freeze({ limitCents: 1_201_200, rateBps: 50, rateLabel: '0.5%' }),
+      Object.freeze({ limitCents: 2_870_000, rateBps: 200, rateLabel: '2%' }),
+      Object.freeze({ limitCents: 7_004_400, rateBps: 300, rateLabel: '3%' }),
+      Object.freeze({ limitCents: Infinity, rateBps: 800, rateLabel: '8%' })
+    ])
+  }),
+  '2025': Object.freeze({
+    id: '2025',
+    label: 'Budget 2025',
+    stdRatePct: 20,
+    highRatePct: 40,
+    uscExemptionCents: 1_300_000,
+    uscReducedCeilingCents: 6_000_000,
+    uscBands: Object.freeze([
+      Object.freeze({ limitCents: 1_201_200, rateBps: 50, rateLabel: '0.5%' }),
+      Object.freeze({ limitCents: 2_738_200, rateBps: 200, rateLabel: '2%' }),
+      Object.freeze({ limitCents: 7_004_400, rateBps: 300, rateLabel: '3%' }),
+      Object.freeze({ limitCents: Infinity, rateBps: 800, rateLabel: '8%' })
+    ])
+  })
+});
+
+const FILING_STATUSES = Object.freeze({
+  single: Object.freeze({
+    id: 'single',
+    srcopCents: 4_400_000,
+    personalCreditCents: 200_000,
+    employeeCreditCents: 200_000,
+    spcccCents: 0
+  }),
+  singleParent: Object.freeze({
+    id: 'singleParent',
+    srcopCents: 4_800_000,
+    personalCreditCents: 200_000,
+    employeeCreditCents: 200_000,
+    spcccCents: 190_000
+  }),
+  marriedOne: Object.freeze({
+    id: 'marriedOne',
+    srcopCents: 5_300_000,
+    personalCreditCents: 400_000,
+    employeeCreditCents: 200_000,
+    spcccCents: 0
+  }),
+  marriedTwo: Object.freeze({
+    id: 'marriedTwo',
+    srcopCents: 5_300_000,
+    personalCreditCents: 200_000,
+    employeeCreditCents: 200_000,
+    spcccCents: 0
+  })
+});
+
+const PRSI_RATES = Object.freeze({
+  '4.1': Object.freeze({ key: '4.1', bps: 410, pctLabel: '4.1%' }),
+  '4.2': Object.freeze({ key: '4.2', bps: 420, pctLabel: '4.2%' }),
+  '4.35': Object.freeze({ key: '4.35', bps: 435, pctLabel: '4.35%' }),
+  '0': Object.freeze({ key: '0', bps: 0, pctLabel: '0%' })
+});
+
+const PERIOD_DIVISORS = Object.freeze({
+  annual: 1,
+  monthly: 12,
+  fortnightly: 26,
+  weekly: 52
+});
+
+function parseUtcDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isReviewDue(nowInput = new Date()) {
+  const d = nowInput instanceof Date ? nowInput : new Date(nowInput);
+  if (Number.isNaN(d.getTime())) return false;
+  const todayUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const dueUtc = parseUtcDate(LAW_META.reviewDue);
+  return Number.isFinite(dueUtc) && todayUtc >= dueUtc;
+}
+
+function clampCents(val, fallback = 0, max = MAX_ANNUAL_CENTS) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(0, Math.round(n)));
+}
+
+function eurosToCents(eurInput, fallbackCents = 0, maxCents = MAX_ANNUAL_CENTS) {
+  if (eurInput === '' || eurInput === null || eurInput === undefined) return fallbackCents;
+  const cleaned = String(eurInput).replace(/[€,\s]/g, '');
+  if (!cleaned) return fallbackCents;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n)) return fallbackCents;
+  return clampCents(Math.round(n * 100), fallbackCents, maxCents);
+}
+
+function normalizeConfig(input = {}) {
+  const taxYear = Object.hasOwn(TAX_YEARS, String(input.taxYear)) ? String(input.taxYear) : '2026';
+  const status = Object.hasOwn(FILING_STATUSES, input.status) ? input.status : 'single';
+  const prsiKey = Object.hasOwn(PRSI_RATES, String(input.prsiKey)) ? String(input.prsiKey) : '4.35';
+  const period = Object.hasOwn(PERIOD_DIVISORS, input.period) ? input.period : 'monthly';
+  const annualGrossCents = clampCents(
+    input.annualGrossCents !== undefined ? input.annualGrossCents : DEFAULT_ANNUAL_CENTS,
+    DEFAULT_ANNUAL_CENTS
+  );
+  const pensionPct = Math.min(40, Math.max(0, Math.round((Number(input.pensionPct) || 0) * 10) / 10));
+  const extraCreditsCents = clampCents(input.extraCreditsCents ?? 0, 0, 5_000_000);
+  const medicalCard = Boolean(input.medicalCard);
+  const prsiTaperCredit = input.prsiTaperCredit === undefined ? true : Boolean(input.prsiTaperCredit);
+  const customSrcopCents = input.customSrcopCents !== undefined && input.customSrcopCents !== null && input.customSrcopCents !== ''
+    ? clampCents(input.customSrcopCents, FILING_STATUSES[status].srcopCents, MAX_ANNUAL_CENTS)
+    : null;
+  return {
+    taxYear,
+    status,
+    prsiKey,
+    period,
+    annualGrossCents,
+    pensionPct,
+    extraCreditsCents,
+    medicalCard,
+    prsiTaperCredit,
+    customSrcopCents
+  };
+}
+
+function calculateUsc(grossCents, yearCfg, medicalCard) {
+  if (grossCents <= yearCfg.uscExemptionCents) {
+    return { uscCents: 0, exempt: true, reduced: false, bands: [], marginalBps: 0 };
+  }
+  const reduced = Boolean(medicalCard && grossCents <= yearCfg.uscReducedCeilingCents);
+  const activeBands = reduced
+    ? [
+        { limitCents: 1_201_200, rateBps: 50, rateLabel: '0.5%' },
+        { limitCents: Infinity, rateBps: 200, rateLabel: '2%' }
+      ]
+    : yearCfg.uscBands;
+
+  let prev = 0;
+  let uscCents = 0;
+  let marginalBps = 0;
+  const bands = [];
+
+  for (const b of activeBands) {
+    if (grossCents <= prev) break;
+    const upper = Number.isFinite(b.limitCents) ? Math.min(grossCents, b.limitCents) : grossCents;
+    const sliceCents = Math.max(0, upper - prev);
+    const taxCents = Math.round(sliceCents * b.rateBps / 10000);
+    uscCents += taxCents;
+    marginalBps = b.rateBps;
+    bands.push({
+      fromCents: prev,
+      toCents: upper,
+      rateBps: b.rateBps,
+      rateLabel: b.rateLabel,
+      sliceCents,
+      taxCents
+    });
+    prev = b.limitCents;
+  }
+
+  return { uscCents, exempt: false, reduced, bands, marginalBps };
+}
+
+function calculatePrsi(grossCents, prsiRate, taperCreditEnabled) {
+  if (prsiRate.bps === 0 || grossCents <= 0) {
+    return { prsiCents: 0, weeklyGrossCents: Math.round(grossCents / 52), weeklyCreditCents: 0, subclass: 'Exempt', marginalBps: 0 };
+  }
+  const weeklyGrossCents = Math.round(grossCents / 52);
+  if (weeklyGrossCents <= 35200) {
+    return { prsiCents: 0, weeklyGrossCents, weeklyCreditCents: 0, subclass: 'A0', marginalBps: 0 };
+  }
+  if (taperCreditEnabled && weeklyGrossCents <= 42400) {
+    const weeklyGrossPrsi = Math.round(weeklyGrossCents * prsiRate.bps / 10000);
+    const excessOver35201 = Math.max(0, weeklyGrossCents - 35201);
+    const weeklyCreditCents = Math.max(0, 1200 - Math.round(excessOver35201 / 6));
+    const weeklyNetPrsi = Math.max(0, weeklyGrossPrsi - weeklyCreditCents);
+    const prsiCents = weeklyNetPrsi * 52;
+    return { prsiCents, weeklyGrossCents, weeklyCreditCents, subclass: 'AX', marginalBps: prsiRate.bps };
+  }
+  const prsiCents = Math.round(grossCents * prsiRate.bps / 10000);
+  return { prsiCents, weeklyGrossCents, weeklyCreditCents: 0, subclass: 'A1', marginalBps: prsiRate.bps };
+}
+
+function scalePeriod(annual, divisor) {
+  if (divisor === 1) return annual;
+  const gross = Math.round(annual.grossCents / divisor);
+  const pension = Math.round(annual.pensionCents / divisor);
+  const paye = Math.round(annual.payeCents / divisor);
+  const usc = Math.round(annual.uscCents / divisor);
+  const prsi = Math.round(annual.prsiCents / divisor);
+  const totalDeductions = pension + paye + usc + prsi;
+  const net = Math.max(0, gross - totalDeductions);
+  return { grossCents: gross, pensionCents: pension, payeCents: paye, uscCents: usc, prsiCents: prsi, totalDeductionsCents: totalDeductions, netCents: net };
+}
+
+function calculateTakeHome(input = {}) {
+  const cfg = normalizeConfig(input);
+  const yearCfg = TAX_YEARS[cfg.taxYear];
+  const statusCfg = FILING_STATUSES[cfg.status];
+  const prsiRate = PRSI_RATES[cfg.prsiKey];
+
+  const grossCents = cfg.annualGrossCents;
+  const pensionBps = Math.round(cfg.pensionPct * 100);
+  const pensionCents = Math.round(grossCents * pensionBps / 10000);
+  const payeTaxableCents = Math.max(0, grossCents - pensionCents);
+
+  const srcopCents = cfg.customSrcopCents !== null ? cfg.customSrcopCents : statusCfg.srcopCents;
+  const stdTaxableCents = Math.min(payeTaxableCents, srcopCents);
+  const highTaxableCents = Math.max(0, payeTaxableCents - srcopCents);
+  const payeStdCents = Math.round(stdTaxableCents * yearCfg.stdRatePct / 100);
+  const payeHighCents = Math.round(highTaxableCents * yearCfg.highRatePct / 100);
+  const grossPayeCents = payeStdCents + payeHighCents;
+
+  const baseCreditsCents = statusCfg.personalCreditCents + statusCfg.employeeCreditCents + statusCfg.spcccCents;
+  const totalCreditsCents = baseCreditsCents + cfg.extraCreditsCents;
+  const payeCents = Math.max(0, grossPayeCents - totalCreditsCents);
+  const unusedCreditsCents = Math.max(0, totalCreditsCents - grossPayeCents);
+
+  const usc = calculateUsc(grossCents, yearCfg, cfg.medicalCard);
+  const prsi = calculatePrsi(grossCents, prsiRate, cfg.prsiTaperCredit);
+
+  const totalTaxCents = payeCents + usc.uscCents + prsi.prsiCents;
+  const totalDeductionsCents = totalTaxCents + pensionCents;
+  const netCents = Math.max(0, grossCents - totalDeductionsCents);
+
+  const payeMarginalBps = payeCents === 0 && grossPayeCents < totalCreditsCents
+    ? 0
+    : (payeTaxableCents > srcopCents ? 4000 : 2000);
+  const marginalRateBps = grossCents > 0 ? payeMarginalBps + usc.marginalBps + prsi.marginalBps : 0;
+  const effectiveTaxRatePct = grossCents > 0 ? (totalTaxCents / grossCents) * 100 : 0;
+
+  const annual = {
+    grossCents,
+    pensionCents,
+    payeCents,
+    uscCents: usc.uscCents,
+    prsiCents: prsi.prsiCents,
+    totalDeductionsCents,
+    netCents
+  };
+
+  const periods = {
+    annual,
+    monthly: scalePeriod(annual, 12),
+    fortnightly: scalePeriod(annual, 26),
+    weekly: scalePeriod(annual, 52)
+  };
+
+  return {
+    config: cfg,
+    yearCfg,
+    statusCfg,
+    prsiRate,
+    grossCents,
+    pensionCents,
+    payeTaxableCents,
+    srcopCents,
+    stdTaxableCents,
+    highTaxableCents,
+    payeStdCents,
+    payeHighCents,
+    grossPayeCents,
+    baseCreditsCents,
+    extraCreditsCents: cfg.extraCreditsCents,
+    totalCreditsCents,
+    unusedCreditsCents,
+    payeCents,
+    uscCents: usc.uscCents,
+    usc,
+    prsi,
+    totalTaxCents,
+    totalDeductionsCents,
+    netCents,
+    effectiveTaxRatePct,
+    marginalRatePct: marginalRateBps / 100,
+    payeMarginalPct: payeMarginalBps / 100,
+    uscMarginalPct: usc.marginalBps / 100,
+    prsiMarginalPct: prsi.marginalBps / 100,
+    periods,
+    activePeriod: periods[cfg.period]
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    MAX_ANNUAL_CENTS,
+    DEFAULT_ANNUAL_CENTS,
+    TAX_YEARS,
+    FILING_STATUSES,
+    PRSI_RATES,
+    PERIOD_DIVISORS,
+    parseUtcDate,
+    isReviewDue,
+    clampCents,
+    eurosToCents,
+    normalizeConfig,
+    calculateUsc,
+    calculatePrsi,
+    calculateTakeHome
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'ie-paye-usc.language';
+const stateStorageKey = 'ie-paye-usc.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let toastTimer = 0;
+let pendingUndo = null;
+
+function showToast(message, undoHandler = null, durationMs = 2400) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  pendingUndo = typeof undoHandler === 'function' ? undoHandler : null;
+  if (toastText) toastText.textContent = String(message ?? '');
+  else toast.textContent = String(message ?? '');
+  if (undoBtn) undoBtn.hidden = !pendingUndo;
+
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    pendingUndo = null;
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, pendingUndo ? 4200 : durationMs);
+}
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = pendingUndo;
+    pendingUndo = null;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    if (fn) fn();
+  };
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:ie-paye-usc:v001:' + langStorageKey)); } catch {}
+if (el('version')) el('version').textContent = RELEASE;
+if (language) {
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+}
+
+function getDict() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  return { code, t: messages[code] || messages.en };
+}
+
+function translate() {
+  const { code, t } = getDict();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  if (language) {
+    if (language.options[0]) language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+  }
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node && t[id]) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key] !== undefined) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'ie-paye-usc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  updateLawReviewBanner(t);
+}
+
+if (language) {
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:ie-paye-usc:v001:' + langStorageKey, choice);
+      else localStorage.removeItem('archive:ie-paye-usc:v001:' + langStorageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+}
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const { t } = getDict();
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyPlainText(summary, t.shareCopied, t.shareFailed);
+  };
+}
+
+async function copyPlainText(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
+function updateLawReviewBanner(t) {
+  const banner = el('lawReviewBanner');
+  const textNode = el('lawReviewText');
+  if (!banner || !textNode) return;
+  const due = isReviewDue(new Date());
+  banner.hidden = !due;
+  if (due) {
+    textNode.textContent = String(t.reviewDueNotice || '').replace('{date}', LAW_META.reviewDue);
+  }
+}
+
+// Formatting helpers
+const eurFmt = new Intl.NumberFormat('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eurWholeFmt = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 0 });
+
+function formatEur(cents) {
+  return '€' + eurFmt.format((cents || 0) / 100);
+}
+
+function formatEurCompact(cents) {
+  return '€' + eurWholeFmt.format(Math.round((cents || 0) / 100));
+}
+
+function csvSafeCell(value) {
+  const str = String(value ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(str) ? "'" + str : str;
+  return '"' + guarded.replaceAll('"', '""') + '"';
+}
+
+// State management with self-healing localStorage
+function defaultState() {
+  return normalizeConfig({
+    taxYear: '2026',
+    status: 'single',
+    prsiKey: '4.35',
+    period: 'monthly',
+    annualGrossCents: DEFAULT_ANNUAL_CENTS,
+    pensionPct: 0,
+    extraCreditsCents: 0,
+    medicalCard: false,
+    prsiTaperCredit: true,
+    customSrcopCents: null
+  });
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:ie-paye-usc:v001:' + stateStorageKey);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultState();
+    return normalizeConfig(parsed);
+  } catch {
+    try { localStorage.removeItem('archive:ie-paye-usc:v001:' + stateStorageKey); } catch {}
+    return defaultState();
+  }
+}
+
+function saveState(next) {
+  try {
+    localStorage.setItem('archive:ie-paye-usc:v001:' + stateStorageKey, JSON.stringify(next));
+  } catch {}
+}
+
+let state = loadState();
+let activeMobileTab = 'inputs';
+let latestResult = calculateTakeHome(state);
+
+function syncInputsFromState() {
+  const grossInput = el('grossInput');
+  const pensionInput = el('pensionInput');
+  const extraInput = el('extraCreditsInput');
+  const srcopInput = el('customSrcopInput');
+  if (grossInput) grossInput.value = state.annualGrossCents === 0 ? '0' : String(state.annualGrossCents / 100);
+  if (pensionInput) pensionInput.value = String(state.pensionPct || 0);
+  if (extraInput) extraInput.value = String((state.extraCreditsCents || 0) / 100);
+  if (srcopInput) srcopInput.value = state.customSrcopCents !== null ? String(state.customSrcopCents / 100) : '';
+  if (el('medicalCardToggle')) el('medicalCardToggle').checked = Boolean(state.medicalCard);
+  if (el('prsiTaperToggle')) el('prsiTaperToggle').checked = Boolean(state.prsiTaperCredit);
+}
+
+function render() {
+  state = normalizeConfig(state);
+  saveState(state);
+  const res = calculateTakeHome(state);
+  latestResult = res;
+  const { t } = getDict();
+
+  // Sync segmented toggles & presets
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.taxYear));
+  }
+  for (const btn of document.querySelectorAll('[data-status]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.status === state.status));
+  }
+  for (const btn of document.querySelectorAll('[data-prsi]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.prsi === state.prsiKey));
+  }
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const presetCents = Number(btn.dataset.preset) * 100;
+    btn.classList.toggle('is-active', presetCents === state.annualGrossCents);
+  }
+
+  // Hero & mobile summary
+  const periodMap = { annual: 'yr', monthly: 'mo', fortnightly: '2wk', weekly: 'wk' };
+  const suffix = periodMap[state.period] || 'mo';
+  el('heroNetOutput').textContent = `${formatEur(res.activePeriod.netCents)} / ${suffix}`;
+  el('heroSubLine').textContent = `${formatEur(res.periods.annual.netCents)} / yr · ${formatEur(res.periods.monthly.netCents)} / mo · ${formatEur(res.periods.weekly.netCents)} / wk`;
+
+  el('mobileNetMonthly').textContent = `${formatEur(res.periods.monthly.netCents)} / mo`;
+  el('mobileNetAnnual').textContent = `${formatEurCompact(res.periods.annual.netCents)} / yr`;
+  el('mobileEffRate').textContent = `${res.effectiveTaxRatePct.toFixed(1)}% tax`;
+
+  // Proportional bar
+  const g = res.grossCents || 1;
+  const pct = c => (res.grossCents > 0 ? (c / g) * 100 : 0);
+  const pNet = res.grossCents > 0 ? pct(res.netCents) : 100;
+  const pPaye = pct(res.payeCents);
+  const pUsc = pct(res.uscCents);
+  const pPrsi = pct(res.prsi.prsiCents);
+  const pPension = pct(res.pensionCents);
+
+  el('barNet').style.width = `${pNet.toFixed(2)}%`;
+  el('barPaye').style.width = `${pPaye.toFixed(2)}%`;
+  el('barUsc').style.width = `${pUsc.toFixed(2)}%`;
+  el('barPrsi').style.width = `${pPrsi.toFixed(2)}%`;
+  el('barPension').style.width = `${pPension.toFixed(2)}%`;
+
+  el('pctNet').textContent = `${pNet.toFixed(1)}%`;
+  el('pctPaye').textContent = `${pPaye.toFixed(1)}%`;
+  el('pctUsc').textContent = `${pUsc.toFixed(1)}%`;
+  el('pctPrsi').textContent = `${pPrsi.toFixed(1)}%`;
+  el('pctPension').textContent = `${pPension.toFixed(1)}%`;
+  el('legendPensionWrap').hidden = res.pensionCents <= 0;
+
+  // KPIs
+  el('kpiEffectiveVal').textContent = `${res.effectiveTaxRatePct.toFixed(1)}%`;
+  el('kpiMarginalVal').textContent = `${res.marginalRatePct.toFixed(2).replace(/\.?0+$/, '')}%`;
+  el('kpiCreditsVal').textContent = formatEurCompact(res.totalCreditsCents);
+  el('activeBandPill').textContent = `${res.yearCfg.id} · 20% to ${formatEurCompact(res.srcopCents)}`;
+
+  // Breakdown table
+  const { annual, monthly, weekly } = res.periods;
+  el('tblGrossAnnual').textContent = formatEur(annual.grossCents);
+  el('tblGrossMonthly').textContent = formatEur(monthly.grossCents);
+  el('tblGrossWeekly').textContent = formatEur(weekly.grossCents);
+
+  el('rowPensionTr').hidden = res.pensionCents <= 0;
+  el('tblPensionAnnual').textContent = `−${formatEur(annual.pensionCents)}`;
+  el('tblPensionMonthly').textContent = `−${formatEur(monthly.pensionCents)}`;
+  el('tblPensionWeekly').textContent = `−${formatEur(weekly.pensionCents)}`;
+
+  el('tblPayeAnnual').textContent = `−${formatEur(annual.payeCents)}`;
+  el('tblPayeMonthly').textContent = `−${formatEur(monthly.payeCents)}`;
+  el('tblPayeWeekly').textContent = `−${formatEur(weekly.payeCents)}`;
+
+  el('tblUscAnnual').textContent = `−${formatEur(annual.uscCents)}`;
+  el('tblUscMonthly').textContent = `−${formatEur(monthly.uscCents)}`;
+  el('tblUscWeekly').textContent = `−${formatEur(weekly.uscCents)}`;
+
+  el('tblPrsiAnnual').textContent = `−${formatEur(annual.prsiCents)}`;
+  el('tblPrsiMonthly').textContent = `−${formatEur(monthly.prsiCents)}`;
+  el('tblPrsiWeekly').textContent = `−${formatEur(weekly.prsiCents)}`;
+
+  el('tblNetAnnual').textContent = formatEur(annual.netCents);
+  el('tblNetMonthly').textContent = formatEur(monthly.netCents);
+  el('tblNetWeekly').textContent = formatEur(weekly.netCents);
+
+  // Math details
+  const mathItems = [];
+  if (res.pensionCents > 0) {
+    mathItems.push(`Pension relief: ${state.pensionPct}% (${formatEur(res.pensionCents)}) → PAYE taxable ${formatEur(res.payeTaxableCents)}`);
+  }
+  mathItems.push(
+    `PAYE: 20% on ${formatEur(res.stdTaxableCents)} (${formatEur(res.payeStdCents)})` +
+    (res.highTaxableCents > 0 ? ` + 40% on ${formatEur(res.highTaxableCents)} (${formatEur(res.payeHighCents)})` : '') +
+    ` − ${formatEur(res.totalCreditsCents)} credits = ${formatEur(res.payeCents)}`
+  );
+  if (res.usc.exempt) {
+    mathItems.push(`USC: Exempt (annual gross ≤ €13,000)`);
+  } else {
+    const uscParts = res.usc.bands.map(b => `${b.rateLabel} (${formatEur(b.taxCents)})`).join(' + ');
+    mathItems.push(`USC${res.usc.reduced ? ' (Reduced ≤ 2%)' : ''}: ${uscParts} = ${formatEur(res.usc.uscCents)}`);
+  }
+  mathItems.push(
+    `PRSI Class ${res.prsi.subclass} (${res.prsiRate.pctLabel}): ` +
+    (res.prsi.subclass === 'A0'
+      ? `€0.00 (weekly ${formatEur(res.prsi.weeklyGrossCents)} ≤ €352/wk)`
+      : res.prsi.subclass === 'AX'
+        ? `${formatEur(res.prsi.prsiCents)} (tapered credit ${formatEur(res.prsi.weeklyCreditCents)}/wk)`
+        : `${formatEur(res.prsi.prsiCents)}`)
+  );
+
+  const mathList = el('mathList');
+  mathList.replaceChildren(...mathItems.map(line => {
+    const li = document.createElement('li');
+    li.textContent = line;
+    return li;
+  }));
+
+  // Print metadata
+  const statusLabel = {
+    single: t.statusSingle,
+    singleParent: t.statusSingleParent,
+    marriedOne: t.statusMarriedOne,
+    marriedTwo: t.statusMarriedTwo
+  }[state.status];
+  el('printProfileLine').textContent = `${res.yearCfg.label} · ${statusLabel} · PRSI Class A ${res.prsiRate.pctLabel} · ${LAW_META.authority}`;
+}
+
+function setMobileTab(tab) {
+  activeMobileTab = tab === 'payslip' ? 'payslip' : 'inputs';
+  const isInputs = activeMobileTab === 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(isInputs));
+  el('tabPayslip').setAttribute('aria-selected', String(!isInputs));
+  el('panelInputs').classList.toggle('is-active', isInputs);
+  el('panelPayslip').classList.toggle('is-active', !isInputs);
+}
+
+// Event wiring
+el('tabInputs').onclick = () => setMobileTab('inputs');
+el('tabPayslip').onclick = () => setMobileTab('payslip');
+
+el('grossInput').oninput = e => {
+  state.annualGrossCents = eurosToCents(e.target.value, 0, MAX_ANNUAL_CENTS);
+  render();
+};
+
+el('pensionInput').oninput = e => {
+  const num = Number(String(e.target.value).replace(/[^\d.]/g, ''));
+  state.pensionPct = Number.isFinite(num) ? Math.min(40, Math.max(0, num)) : 0;
+  render();
+};
+
+el('extraCreditsInput').oninput = e => {
+  state.extraCreditsCents = eurosToCents(e.target.value, 0, 5_000_000);
+  render();
+};
+
+el('customSrcopInput').oninput = e => {
+  const raw = String(e.target.value).trim();
+  state.customSrcopCents = raw === '' ? null : eurosToCents(raw, FILING_STATUSES[state.status].srcopCents, MAX_ANNUAL_CENTS);
+  render();
+};
+
+el('medicalCardToggle').onchange = e => {
+  state.medicalCard = Boolean(e.target.checked);
+  render();
+};
+
+el('prsiTaperToggle').onchange = e => {
+  state.prsiTaperCredit = Boolean(e.target.checked);
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    state.annualGrossCents = Number(btn.dataset.preset) * 100;
+    syncInputsFromState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state.taxYear = btn.dataset.year;
+    if (state.taxYear === '2025' && state.prsiKey === '4.35') state.prsiKey = '4.1';
+    if (state.taxYear === '2026' && state.prsiKey === '4.1') state.prsiKey = '4.35';
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-status]')) {
+  btn.onclick = () => {
+    state.status = btn.dataset.status;
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-prsi]')) {
+  btn.onclick = () => {
+    state.prsiKey = btn.dataset.prsi;
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-period]')) {
+  btn.onclick = () => {
+    state.period = btn.dataset.period;
+    render();
+  };
+}
+
+el('sampleBtn').onclick = () => {
+  const prev = { ...state };
+  const { t } = getDict();
+  state.annualGrossCents = DEFAULT_ANNUAL_CENTS;
+  syncInputsFromState();
+  render();
+  showToast(t.sampleLoaded, () => {
+    state = prev;
+    syncInputsFromState();
+    render();
+  });
+};
+
+el('clearGrossBtn').onclick = () => {
+  const prev = { ...state };
+  const { t } = getDict();
+  state.annualGrossCents = 0;
+  syncInputsFromState();
+  render();
+  showToast(t.clearedDone, () => {
+    state = prev;
+    syncInputsFromState();
+    render();
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  const { t } = getDict();
+  state = defaultState();
+  syncInputsFromState();
+  render();
+  showToast(t.resetDone, () => {
+    state = prev;
+    syncInputsFromState();
+    render();
+  });
+};
+
+el('copySummaryBtn').onclick = async () => {
+  const { t } = getDict();
+  const r = latestResult;
+  const lines = [
+    `Ireland PAYE, USC & PRSI Estimate (${r.yearCfg.label})`,
+    `Gross Annual: ${formatEur(r.periods.annual.grossCents)}`,
+    r.pensionCents > 0 ? `Pension: -${formatEur(r.periods.annual.pensionCents)}` : null,
+    `PAYE: -${formatEur(r.periods.annual.payeCents)} (Credits: ${formatEur(r.totalCreditsCents)})`,
+    `USC: -${formatEur(r.periods.annual.uscCents)}`,
+    `PRSI Class ${r.prsi.subclass} (${r.prsiRate.pctLabel}): -${formatEur(r.periods.annual.prsiCents)}`,
+    `Net Annual: ${formatEur(r.periods.annual.netCents)}`,
+    `Net Monthly: ${formatEur(r.periods.monthly.netCents)} | Net Weekly: ${formatEur(r.periods.weekly.netCents)}`,
+    `Effective Tax: ${r.effectiveTaxRatePct.toFixed(1)}% | Marginal: ${r.marginalRatePct.toFixed(2).replace(/\.?0+$/, '')}%`,
+    `Reference only · Revenue.ie / Gov.ie`
+  ].filter(Boolean);
+  await copyPlainText(lines.join('\n'), t.summaryCopied, t.shareFailed);
+};
+
+el('printBtn').onclick = () => {
+  window.print();
+};
+
+el('csvBtn').onclick = () => {
+  const { t } = getDict();
+  const r = latestResult;
+  const rows = [
+    ['Component', 'Annual (EUR)', 'Monthly (EUR)', 'Weekly (EUR)'],
+    ['Gross Pay', (r.periods.annual.grossCents / 100).toFixed(2), (r.periods.monthly.grossCents / 100).toFixed(2), (r.periods.weekly.grossCents / 100).toFixed(2)],
+    ['Pension (Pre-tax)', (-r.periods.annual.pensionCents / 100).toFixed(2), (-r.periods.monthly.pensionCents / 100).toFixed(2), (-r.periods.weekly.pensionCents / 100).toFixed(2)],
+    ['PAYE Income Tax', (-r.periods.annual.payeCents / 100).toFixed(2), (-r.periods.monthly.payeCents / 100).toFixed(2), (-r.periods.weekly.payeCents / 100).toFixed(2)],
+    ['USC', (-r.periods.annual.uscCents / 100).toFixed(2), (-r.periods.monthly.uscCents / 100).toFixed(2), (-r.periods.weekly.uscCents / 100).toFixed(2)],
+    ['PRSI Class A', (-r.periods.annual.prsiCents / 100).toFixed(2), (-r.periods.monthly.prsiCents / 100).toFixed(2), (-r.periods.weekly.prsiCents / 100).toFixed(2)],
+    ['Net Take-Home', (r.periods.annual.netCents / 100).toFixed(2), (r.periods.monthly.netCents / 100).toFixed(2), (r.periods.weekly.netCents / 100).toFixed(2)],
+    ['Tax Year', r.yearCfg.label, 'Authority', LAW_META.authority]
+  ];
+  const csv = '\uFEFF' + rows.map(row => row.map(csvSafeCell).join(',')).join('\r\n') + '\r\n';
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', `ie-paye-usc-${r.yearCfg.id}.csv`);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(t.csvExported);
+};
+
+translate();
+syncInputsFromState();
+render();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'ie-paye-usc-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
