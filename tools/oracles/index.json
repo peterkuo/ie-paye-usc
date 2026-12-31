@@ -1,0 +1,719 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ie-paye-usc",
+  "cases": [
+    {
+      "id": "IE-SPOT-1-12K-2026",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "docs/LAW-SPEC.md#case-1"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "12000",
+        "status": "single",
+        "prsiRatePct": "4.2",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "0",
+        "uscCents": "0",
+        "uscExempt": true,
+        "prsiCents": "0",
+        "prsiSubclass": "A0",
+        "netAnnualCents": "1200000"
+      },
+      "derivation": [
+        "PAYE gross = 12,000 * 20% = 2,400; minus 4,000 standard credits (2,000 Personal + 2,000 Employee) => floored at €0.00",
+        "USC: gross €12,000.00 <= €13,000.00 exemption threshold => €0.00",
+        "PRSI: weekly = round(12,000 / 52) = €230.77 <= €352.00 => Class A0 exempt (€0.00)",
+        "Net annual = 12,000.00 - 0 - 0 - 0 = €12,000.00 (1,200,000 cents)"
+      ]
+    },
+    {
+      "id": "IE-SPOT-2-20K-2026",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "docs/LAW-SPEC.md#case-2"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "20000",
+        "status": "single",
+        "prsiRatePct": "4.2",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "0",
+        "uscCents": "21982",
+        "uscExempt": false,
+        "prsiCents": "49868",
+        "prsiSubclass": "AX",
+        "prsiWeeklyCreditCents": "656",
+        "netAnnualCents": "1928150"
+      },
+      "derivation": [
+        "PAYE gross = 20,000 * 20% = 4,000; minus 4,000 credits => €0.00",
+        "USC 2026: 12,012 * 0.5% = 60.06 + (20,000 - 12,012 = 7,988) * 2% = 159.76 => €219.82 (21,982 cents)",
+        "PRSI AX: weekly = round(2,000,000 / 52) = 38,462 cents; gross PRSI = round(38,462 * 4.2%) = 1,615; excess over 35,201 = 3,261; credit = 1,200 - round(3,261 / 6) = 1,200 - 544 = 656; net weekly = 959; annual = 959 * 52 = €498.68",
+        "Net annual = 2,000,000 - 0 - 21,982 - 49,868 = 1,928,150 cents (€19,281.50)"
+      ]
+    },
+    {
+      "id": "IE-SPOT-3-44K-2026",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "docs/LAW-SPEC.md#case-3"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "44000",
+        "status": "single",
+        "prsiRatePct": "4.2",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "480000",
+        "uscCents": "85282",
+        "prsiCents": "184800",
+        "prsiSubclass": "A1",
+        "netAnnualCents": "3649918"
+      },
+      "derivation": [
+        "PAYE exact cut-off: 44,000 * 20% = 8,800 - 4,000 credits = €4,800.00",
+        "USC 2026: 60.06 + (28,700 - 12,012)*2% (333.76) + (44,000 - 28,700)*3% (459.00) = €852.82",
+        "PRSI A1 @ 4.2%: 44,000 * 4.2% = €1,848.00",
+        "Net annual = 44,000 - 4,800 - 852.82 - 1,848 = €36,499.18"
+      ]
+    },
+    {
+      "id": "IE-SPOT-4-60K-2026",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "docs/LAW-SPEC.md#case-4"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "60000",
+        "status": "single",
+        "prsiRatePct": "4.2",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "1120000",
+        "uscCents": "133282",
+        "prsiCents": "252000",
+        "netAnnualCents": "4494718"
+      },
+      "derivation": [
+        "PAYE: 44,000 * 20% (8,800) + 16,000 * 40% (6,400) - 4,000 = €11,200.00",
+        "USC 2026: 393.82 + (60,000 - 28,700 = 31,300) * 3% (939.00) = €1,332.82",
+        "PRSI A1 @ 4.2%: 60,000 * 4.2% = €2,520.00",
+        "Net annual = 60,000 - 11,200 - 1,332.82 - 2,520 = €44,947.18"
+      ]
+    },
+    {
+      "id": "IE-SPOT-5-80K-2026",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "docs/LAW-SPEC.md#case-5"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "80000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "1920000",
+        "uscCents": "243062",
+        "uscMarginalBps": "800",
+        "prsiCents": "348000",
+        "netAnnualCents": "5488938"
+      },
+      "derivation": [
+        "PAYE: 44,000 * 20% (8,800) + 36,000 * 40% (14,400) - 4,000 = €19,200.00",
+        "USC 2026: 1,634.14 + (80,000 - 70,044 = 9,956) * 8% (796.48) = €2,430.62",
+        "PRSI A1 @ 4.35%: 80,000 * 4.35% = €3,480.00",
+        "Net annual = 80,000 - 19,200 - 2,430.62 - 3,480 = €54,889.38"
+      ]
+    },
+    {
+      "id": "IE-SAMPLE-55K-2026",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "55000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "920000",
+        "uscCents": "118282",
+        "prsiCents": "239250",
+        "netAnnualCents": "4222468"
+      },
+      "derivation": [
+        "PAYE: 8,800 + 11,000 * 40% (4,400) - 4,000 = €9,200.00",
+        "USC 2026: 60.06 + 333.76 + (55,000 - 28,700 = 26,300) * 3% (789.00) = €1,182.82",
+        "PRSI A1 @ 4.35%: 55,000 * 4.35% = €2,392.50",
+        "Net annual = 55,000 - 9,200 - 1,182.82 - 2,392.50 = €42,224.68"
+      ]
+    },
+    {
+      "id": "IE-2025-55K-4P1",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ie-budget-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "55000",
+        "status": "single",
+        "prsiRatePct": "4.1",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "netPayeCents": "920000",
+        "uscCents": "119600",
+        "prsiCents": "225500",
+        "netAnnualCents": "4234900"
+      },
+      "derivation": [
+        "Budget 2025 PAYE: 8,800 + 4,400 - 4,000 = €9,200.00",
+        "Budget 2025 USC (2% ceiling €27,382): 60.06 + (27,382 - 12,012 = 15,370)*2% (307.40) + (55,000 - 27,382 = 27,618)*3% (828.54) = €1,196.00",
+        "PRSI A1 @ 4.1%: 55,000 * 4.1% = €2,255.00",
+        "Net annual = 55,000 - 9,200 - 1,196 - 2,255 = €42,349.00"
+      ]
+    },
+    {
+      "id": "IE-SINGLE-PARENT-50K-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "50000",
+        "status": "singleParent",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "srcopCents": "4800000",
+        "totalCreditsCents": "590000",
+        "netPayeCents": "450000",
+        "uscCents": "103282",
+        "prsiCents": "217500",
+        "netAnnualCents": "4229218"
+      },
+      "derivation": [
+        "Single Parent: 20% cut-off €48,000; credits €2,000 + €2,000 + €1,900 SPCCC = €5,900",
+        "PAYE: 48,000*20% (9,600) + 2,000*40% (800) - 5,900 = €4,500.00",
+        "USC 2026: 393.82 + (50,000 - 28,700 = 21,300)*3% (639.00) = €1,032.82",
+        "PRSI A1 @ 4.35%: 50,000 * 4.35% = €2,175.00",
+        "Net annual = 50,000 - 4,500 - 1,032.82 - 2,175 = €42,292.18"
+      ]
+    },
+    {
+      "id": "IE-MARRIED-ONE-70K-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "70000",
+        "status": "marriedOne",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "srcopCents": "5300000",
+        "totalCreditsCents": "600000",
+        "netPayeCents": "1140000",
+        "uscCents": "163282",
+        "prsiCents": "304500",
+        "netAnnualCents": "5392218"
+      },
+      "derivation": [
+        "Married 1-Inc: 20% cut-off €53,000; credits €4,000 Personal + €2,000 Employee = €6,000",
+        "PAYE: 53,000*20% (10,600) + 17,000*40% (6,800) - 6,000 = €11,400.00",
+        "USC 2026: 393.82 + (70,000 - 28,700 = 41,300)*3% (1,239.00) = €1,632.82",
+        "PRSI A1 @ 4.35%: 70,000 * 4.35% = €3,045.00",
+        "Net annual = 70,000 - 11,400 - 1,632.82 - 3,045 = €53,922.18"
+      ]
+    },
+    {
+      "id": "IE-PENSION-10PCT-60K-2026",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "60000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "10",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "pensionCents": "600000",
+        "payeTaxableCents": "5400000",
+        "netPayeCents": "880000",
+        "uscCents": "133282",
+        "prsiCents": "261000",
+        "netAnnualCents": "4125718"
+      },
+      "derivation": [
+        "Pension relief = 10% of €60,000 = €6,000.00 (reduces PAYE taxable income only, NOT USC or PRSI)",
+        "PAYE taxable = €54,000 => 44,000*20% (8,800) + 10,000*40% (4,000) - 4,000 = €8,800.00",
+        "USC 2026 on gross €60,000 = €1,332.82; PRSI @ 4.35% on gross €60,000 = €2,610.00",
+        "Net annual = 60,000 - 6,000 - 8,800 - 1,332.82 - 2,610 = €41,257.18"
+      ]
+    },
+    {
+      "id": "IE-MEDICAL-CARD-50K-2026",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "50000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": true,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "uscReduced": true,
+        "uscMarginalBps": "200",
+        "uscCents": "81982",
+        "netPayeCents": "720000",
+        "prsiCents": "217500",
+        "netAnnualCents": "3980518"
+      },
+      "derivation": [
+        "Medical Card + gross €50,000 <= €60,000 => reduced USC (0.5% to €12,012, 2% above)",
+        "USC: 60.06 + (50,000 - 12,012 = 37,988)*2% (759.76) = €819.82",
+        "PAYE: 8,800 + 6,000*40% (2,400) - 4,000 = €7,200.00; PRSI @ 4.35% = €2,175.00",
+        "Net annual = 50,000 - 7,200 - 819.82 - 2,175 = €39,805.18"
+      ]
+    },
+    {
+      "id": "IE-CUSTOM-SRCOP-EXTRA-CREDITS-2026",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "60000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "1000",
+        "customSrcopEur": "50000",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "srcopCents": "5000000",
+        "totalCreditsCents": "500000",
+        "netPayeCents": "900000",
+        "uscCents": "133282",
+        "prsiCents": "261000",
+        "netAnnualCents": "4705718"
+      },
+      "derivation": [
+        "Custom 20% band €50,000; extra tax credit €1,000 (e.g. Rent Tax Credit) => total credits €5,000",
+        "PAYE: 50,000*20% (10,000) + 10,000*40% (4,000) - 5,000 = €9,000.00",
+        "USC 2026 = €1,332.82; PRSI @ 4.35% = €2,610.00",
+        "Net annual = 60,000 - 9,000 - 1,332.82 - 2,610 = €47,057.18"
+      ]
+    },
+    {
+      "id": "IE-PRSI-AX-19760-4P2",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "19760",
+        "status": "single",
+        "prsiRatePct": "4.2",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "prsiSubclass": "AX",
+        "prsiWeeklyGrossCents": "38000",
+        "prsiWeeklyCreditCents": "733",
+        "prsiCents": "44876"
+      },
+      "derivation": [
+        "Weekly gross = 19,760 / 52 = €380.00 exact (38,000 cents), within AX range (€352.01–€424.00/wk)",
+        "Weekly gross PRSI = round(38,000 * 420 / 10,000) = 1,596 cents",
+        "Excess over 35,201 = 2,799; reduction = round(2,799 / 6) = round(466.5) = 467 cents",
+        "Weekly credit = 1,200 - 467 = 733 cents; weekly net PRSI = 1,596 - 733 = 863; annual = 863 * 52 = 44,876 cents (€448.76)"
+      ]
+    },
+    {
+      "id": "IE-USC-EXEMPTION-EXACT-13000",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ie-budget-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2"
+      ],
+      "input": {
+        "grossAnnualSalaryEur": "13000",
+        "status": "single",
+        "prsiRatePct": "4.35",
+        "pensionPct": "0",
+        "extraCreditsEur": "0",
+        "customSrcopEur": "",
+        "medicalCard": false,
+        "prsiTaperCredit": true
+      },
+      "expected": {
+        "uscExempt": true,
+        "uscCents": "0",
+        "prsiSubclass": "A0",
+        "prsiCents": "0",
+        "netPayeCents": "0",
+        "netAnnualCents": "1300000"
+      },
+      "derivation": [
+        "Exact USC exemption ceiling €13,000.00 => exempt (€0.00)",
+        "Weekly pay = €250.00 <= €352.00 => PRSI Class A0 exempt (€0.00)",
+        "PAYE gross €2,600 - €4,000 credits => €0.00; Net annual = €13,000.00"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "IE-PAYE-USC-AMOUNT-001: Non-negative EUR salary up to €1,000,000.00 (100,000,000 cents) with dot decimal and comma grouping",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000",
+      "grouped": [
+        "55,000.00",
+        5500000
+      ],
+      "extra": [
+        [
+          "1000000",
+          100000000
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "-500",
+          null
+        ],
+        [
+          "9999999999",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "55000.5",
+          5500050
+        ]
+      ]
+    },
+    "fields": {
+      "grossField": {
+        "basis": "IE-PAYE-USC-P1-001: Reject empty, negative, over-max, malformed, and excess-decimal salary inputs without silent clamping",
+        "field": "grossAnnualSalaryEur",
+        "outputId": "netAnnualCents",
+        "valid": [
+          "55000",
+          4222468
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500",
+            null
+          ],
+          [
+            "9999999999",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "55000.123",
+            null
+          ],
+          [
+            "12x3",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "55,000",
+            4222468
+          ]
+        ]
+      },
+      "pensionField": {
+        "basis": "IE-PAYE-USC-FIELD-PENSION-001: Pension contribution must be within 0–40.0% (max 1 decimal)",
+        "field": "pensionPct",
+        "outputId": "pensionCents",
+        "valid": [
+          "10",
+          550000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "40.1",
+            null
+          ],
+          [
+            "5.55",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "12.5",
+            687500
+          ]
+        ]
+      },
+      "extraCreditsField": {
+        "basis": "IE-PAYE-USC-FIELD-CREDITS-001: Extra annual tax credits must be within €0–€50,000.00",
+        "field": "extraCreditsEur",
+        "outputId": "totalCreditsCents",
+        "valid": [
+          "1000",
+          500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-10",
+            null
+          ],
+          [
+            "50000.01",
+            null
+          ],
+          [
+            "0",
+            400000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "uscExemptionCliff": {
+        "basis": "IE-USC-EXEMPTION-CLIFF-13000: Revenue.ie USC €13,000 cliff charged from first euro once exceeded",
+        "field": "grossAnnualSalaryEur",
+        "outputId": "uscCents",
+        "before": [
+          {
+            "grossAnnualSalaryEur": "13000"
+          },
+          0
+        ],
+        "at": [
+          {
+            "grossAnnualSalaryEur": "13000.01"
+          },
+          7982
+        ],
+        "after": [
+          {
+            "grossAnnualSalaryEur": "13001"
+          },
+          7984
+        ]
+      },
+      "payeStdBandCutoff": {
+        "basis": "IE-PAYE-SRCOP-44000: Single 20% -> 40% cut-off at €44,000.00",
+        "field": "grossAnnualSalaryEur",
+        "outputId": "netPayeCents",
+        "before": [
+          {
+            "grossAnnualSalaryEur": "44000"
+          },
+          480000
+        ],
+        "at": [
+          {
+            "grossAnnualSalaryEur": "44001"
+          },
+          480040
+        ],
+        "after": [
+          {
+            "grossAnnualSalaryEur": "44002"
+          },
+          480080
+        ]
+      },
+      "budget2025Vs2026UscBand": {
+        "basis": "IE-BUDGET-2025-2026-USC: USC 2% ceiling increased from €27,382 (2025) to €28,700 (2026)",
+        "field": "grossAnnualSalaryEur",
+        "outputId": "uscCents",
+        "before": [
+          {
+            "evaluationDate": "2025-12-31",
+            "grossAnnualSalaryEur": "55000"
+          },
+          119600
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-01-01",
+            "grossAnnualSalaryEur": "55000"
+          },
+          118282
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-12-31",
+            "grossAnnualSalaryEur": "55000"
+          },
+          118282
+        ]
+      }
+    }
+  }
+}

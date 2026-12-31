@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IE-PAYE-USC-AMOUNT-001: Non-negative EUR salary up to €1,000,000.00 (100,000,000 cents) with dot decimal and comma grouping",
+      "regional": true
+    },
+    "grossField": {
+      "kind": "field",
+      "basis": "IE-PAYE-USC-P1-001: Reject empty, negative, over-max, malformed, and excess-decimal salary inputs without silent clamping",
+      "regional": true
+    },
+    "pensionField": {
+      "kind": "field",
+      "basis": "IE-PAYE-USC-FIELD-PENSION-001: Pension contribution must be within 0–40.0% (max 1 decimal)",
+      "regional": true
+    },
+    "extraCreditsField": {
+      "kind": "field",
+      "basis": "IE-PAYE-USC-FIELD-CREDITS-001: Extra annual tax credits must be within €0–€50,000.00",
+      "regional": true
+    },
+    "uscExemptionCliff": {
+      "kind": "boundary",
+      "basis": "IE-USC-EXEMPTION-CLIFF-13000: Revenue.ie USC €13,000 cliff charged from first euro once exceeded",
+      "regional": true
+    },
+    "payeStdBandCutoff": {
+      "kind": "boundary",
+      "basis": "IE-PAYE-SRCOP-44000: Single 20% -> 40% cut-off at €44,000.00",
+      "regional": true
+    },
+    "budget2025Vs2026UscBand": {
+      "kind": "boundary",
+      "basis": "IE-BUDGET-2025-2026-USC: USC 2% ceiling increased from €27,382 (2025) to €28,700 (2026)",
+      "regional": true
+    }
+  }
+}

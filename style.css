@@ -382,9 +382,40 @@ button:active { filter: brightness(0.93); }
 }
 
 .hint {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--muted);
+  line-height: 1.32;
+}
+
+.field-error {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #8f2d22;
   line-height: 1.3;
+}
+
+.input-box.is-invalid {
+  border-color: #b43c2f;
+  background: #fdf2f0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #b43c2f 16%, transparent);
+}
+
+.pending-card {
+  background: #fdf2f0;
+  border-color: #e4b5ae;
+  color: #6f2118;
+  gap: 4px;
+}
+
+.pending-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .check-row {
@@ -478,7 +509,7 @@ button:active { filter: brightness(0.93); }
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -517,7 +548,7 @@ button:active { filter: brightness(0.93); }
 }
 
 .kpi-cell span {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--muted);
 }
 
@@ -594,11 +625,11 @@ button:active { filter: brightness(0.93); }
 .math-list {
   margin: 0;
   padding-left: 16px;
-  font-size: 0.77rem;
+  font-size: 0.81rem;
   color: var(--ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
+  gap: 3px;
 }
 
 .action-bar {
@@ -765,8 +796,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 #undoBtn {
   min-width: 44px;
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
@@ -798,7 +829,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 
   .ms-label {
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--muted);
     line-height: 1.15;
@@ -816,7 +847,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     flex-direction: column;
     align-items: flex-end;
     gap: 1px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     white-space: nowrap;
     flex-shrink: 0;
@@ -824,7 +855,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 
   .breakdown-table {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
   }
 
   .breakdown-table th, .breakdown-table td {
@@ -893,4 +924,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .print-meta { font-size: 0.85rem; color: #55625a; margin-top: 2px; }
   .card { border: 1px solid #ccc; break-inside: avoid; }
   .period-switch { display: none !important; }
+  .field-error, .pending-card { display: none !important; }
 }

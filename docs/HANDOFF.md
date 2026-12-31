@@ -53,3 +53,20 @@
 - **正式網址**：https://peterkuo.github.io/ie-paye-usc/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs ie-paye-usc --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v002 `calculator-kit` 同位取代紀錄（2027-01-01）
+
+- **目前版本**：`v002 · Beta`（`version.js` = `'v002'`，同步 `index.html` `#feedback` `?v=v002`）
+- **架構換代**：單一計算核心全面遷入 `calculator-kit`（`tools/calculator-kit/descriptor.json` → `calc-kit.js` / `calc-descriptor.js` / `tools/calculator-kit/calculator-kit.lock.json` / `tools/oracles/index.json` / `tools/batch-profile.json` / `tools/batch-probes.mjs`），`calc.js` 改為零公式重複之 UMD 轉接層並保留全部既有匯出相容介面。
+- **法規與 R0 雙核**：`node tools/check-law-spec.mjs ie-paye-usc --require-r0-verified` 通過（`R0-VERIFIED`，2026 Budget + 2025 歷史切換保留）；`LAW_META` 同步 `docs/LAW-SPEC.md`（`taxYear: '2026'`, `effectiveFrom: '2026-01-01'`, `reviewDue: '2027-01-15'`, `timeZone: 'Europe/Dublin'`）。
+- **修復問題**：徹底修復 `IE-PAYE-USC-P1-001`（涵蓋 `grossInput`、`pensionInput`、`extraCreditsInput`、`customSrcopInput` 全部 4 欄），移除舊工作樹 ad-hoc capture-phase patch，改由引擎 `parseStrictInputNumber` 與 `actionsAllowed` 撤回結果（顯示 `#pendingNotice` 並禁用 Copy/Print/CSV）、保留原輸入文字與明確錯誤範圍提示、不污染 `localStorage`。
+- **Parity Matrix**：身分延續、單語 `en`＋隱藏 `#language`、2025/2026 雙年表、4 種身分、PRSI A0/AX/A1/0%、Pension%、Extra Credits、Custom 20% Band、Medical Card、4 週期、Presets/Sample/Clear/Reset/Undo、Copy/Print(A4)/CSV/`#share`/`#moreApps`/離線單檔與 SW 快取全數 `preserved`；`LAW_META` 對齊 `LAW-SPEC.md`（`corrected`）；嚴格輸入驗證、損毀／未來 v2 保護與輔助字級可讀性（`improved`）。
+
+| 驗收項目 | 結果 | 備註 |
+| --- | --- | --- |
+| 三方對拍（舊引擎 × 新引擎 × 獨立 Oracle） | **2,200 / 2,200 通過** | 14 Oracle 驗證、8,800 次不變量檢查（0 失敗）、0 退步 / 0 未決差異 |
+| 雙向回退演練 & 突變測試 | **通過** | v1→v2→修改→回退 v1→v1 修改→重升 v2 零遺失；3/3 突變 100% 攔截 |
+| `node --test tools/verify.mjs` | **21 / 21 通過** | 含新增嚴格驗證與無損遷移／未來高版保護測試 |
+| `verify-calc-app.mjs ie-paye-usc --require-law-spec --smoke` | **通過** | R0 雙核、16 檔 byte parity、14 Oracle、R230 7/7、browser policy、`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 8/8 |
+| 雙端截圖與評審團 2.1 自評 | **95 / 100（通過）** | 0 P0 / 0 P1 / 0 P2 / 1 P3；桌機 `1280×800`（`sh=811, sw=1265, headerH=44`）、手機 `390×844`（Tab1 `sh=875`, Tab2 `sh=1089`, `sw=390`, `tinyButtons=[]`）、`file://offline.html` 0 console error |
+| 無效態與列印媒體驗證 | **通過** | `9999999999` 與 `-500` 均顯示錯誤提示並撤回數字、禁用匯出，點 Sample €55k 立即恢復；`@media print` 保護 `[hidden]` 與 `.field-error`/`.pending-card` |

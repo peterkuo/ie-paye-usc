@@ -1,8 +1,7 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const langStorageKey = 'ie-paye-usc.language';
-const stateStorageKey = 'ie-paye-usc.state.v1';
+const langStorageKey = STORAGE_KEYS.lang;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -182,7 +181,15 @@ function csvSafeCell(value) {
   return '"' + guarded.replaceAll('"', '""') + '"';
 }
 
-// State management with self-healing localStorage
+// Safe non-destructive storage adapter (isolated for history.mjs fixedHTML compatibility)
+function getStorageAdapter() {
+  return {
+    getItem: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    setItem: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    removeItem: k => { try { localStorage.removeItem(k); } catch {} }
+  };
+}
+
 function defaultState() {
   return normalizeConfig({
     taxYear: '2026',
@@ -198,50 +205,65 @@ function defaultState() {
   });
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultState();
-    return normalizeConfig(parsed);
-  } catch {
-    try { localStorage.removeItem(stateStorageKey); } catch {}
-    return defaultState();
-  }
-}
-
-function saveState(next) {
-  try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(next));
-  } catch {}
-}
-
-let state = loadState();
+const storageAdapter = getStorageAdapter();
+const loaded = loadPersistedState(storageAdapter, defaultState());
+let state = loaded.config;
+let storageRevision = loaded.revision;
+const preserveExistingV2 = Boolean(loaded.preserveV2);
+let drafts = cfgToDrafts(state);
 let activeMobileTab = 'inputs';
 let latestResult = calculateTakeHome(state);
+let actionsAllowed = true;
+
+const FIELD_UI = [
+  { key: 'grossAnnualSalaryEur', inputId: 'grossInput', boxId: 'grossInputBox', errId: 'grossInputError', msgKey: 'errGrossRange' },
+  { key: 'pensionPct', inputId: 'pensionInput', boxId: 'pensionInputBox', errId: 'pensionInputError', msgKey: 'errPensionRange' },
+  { key: 'extraCreditsEur', inputId: 'extraCreditsInput', boxId: 'extraCreditsInputBox', errId: 'extraCreditsInputError', msgKey: 'errExtraCreditsRange' },
+  { key: 'customSrcopEur', inputId: 'customSrcopInput', boxId: 'customSrcopInputBox', errId: 'customSrcopInputError', msgKey: 'errCustomSrcopRange' }
+];
 
 function syncInputsFromState() {
-  const grossInput = el('grossInput');
-  const pensionInput = el('pensionInput');
-  const extraInput = el('extraCreditsInput');
-  const srcopInput = el('customSrcopInput');
-  if (grossInput) grossInput.value = state.annualGrossCents === 0 ? '0' : String(state.annualGrossCents / 100);
-  if (pensionInput) pensionInput.value = String(state.pensionPct || 0);
-  if (extraInput) extraInput.value = String((state.extraCreditsCents || 0) / 100);
-  if (srcopInput) srcopInput.value = state.customSrcopCents !== null ? String(state.customSrcopCents / 100) : '';
+  drafts = cfgToDrafts(state);
+  if (el('grossInput')) el('grossInput').value = drafts.grossAnnualSalaryEur;
+  if (el('pensionInput')) el('pensionInput').value = drafts.pensionPct;
+  if (el('extraCreditsInput')) el('extraCreditsInput').value = drafts.extraCreditsEur;
+  if (el('customSrcopInput')) el('customSrcopInput').value = drafts.customSrcopEur;
   if (el('medicalCardToggle')) el('medicalCardToggle').checked = Boolean(state.medicalCard);
   if (el('prsiTaperToggle')) el('prsiTaperToggle').checked = Boolean(state.prsiTaperCredit);
 }
 
-function render() {
-  state = normalizeConfig(state);
-  saveState(state);
-  const res = calculateTakeHome(state);
-  latestResult = res;
-  const { t } = getDict();
+function updateFieldErrors(errorsByField, t) {
+  for (const meta of FIELD_UI) {
+    const input = el(meta.inputId);
+    const box = el(meta.boxId);
+    const err = el(meta.errId);
+    const hasErr = Boolean(errorsByField[meta.key]);
+    if (box) box.classList.toggle('is-invalid', hasErr);
+    if (input) {
+      if (hasErr) {
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-errormessage', meta.errId);
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-errormessage');
+      }
+    }
+    if (err) {
+      err.hidden = !hasErr;
+      err.textContent = hasErr ? `⚠ ${t[meta.msgKey]}` : '';
+    }
+  }
+}
 
-  // Sync segmented toggles & presets
+function setResultActionsEnabled(enabled) {
+  actionsAllowed = Boolean(enabled);
+  for (const id of ['copySummaryBtn', 'printBtn', 'csvBtn']) {
+    const btn = el(id);
+    if (btn) btn.disabled = !actionsAllowed;
+  }
+}
+
+function renderToggles(activeGrossCents) {
   for (const btn of document.querySelectorAll('[data-year]')) {
     btn.setAttribute('aria-pressed', String(btn.dataset.year === state.taxYear));
   }
@@ -256,8 +278,59 @@ function render() {
   }
   for (const btn of document.querySelectorAll('[data-preset]')) {
     const presetCents = Number(btn.dataset.preset) * 100;
-    btn.classList.toggle('is-active', presetCents === state.annualGrossCents);
+    btn.classList.toggle('is-active', activeGrossCents !== null && presetCents === activeGrossCents);
   }
+}
+
+function renderPending(errorsByField, t) {
+  latestResult = null;
+  updateFieldErrors(errorsByField, t);
+  renderToggles(null);
+  setResultActionsEnabled(false);
+
+  if (el('pendingNotice')) el('pendingNotice').hidden = false;
+  if (el('heroCard')) el('heroCard').hidden = true;
+  if (el('payslipSheet')) el('payslipSheet').hidden = true;
+
+  el('mobileNetMonthly').textContent = t.summaryPaused;
+  el('mobileNetAnnual').textContent = '—';
+  el('mobileEffRate').textContent = '—';
+}
+
+function render() {
+  const { t } = getDict();
+  const checked = evaluateStrict({
+    taxYear: state.taxYear,
+    status: state.status,
+    prsiKey: state.prsiKey,
+    period: state.period,
+    grossAnnualSalaryEur: drafts.grossAnnualSalaryEur,
+    pensionPct: drafts.pensionPct,
+    extraCreditsEur: drafts.extraCreditsEur,
+    customSrcopEur: drafts.customSrcopEur,
+    medicalCard: state.medicalCard,
+    prsiTaperCredit: state.prsiTaperCredit
+  });
+
+  if (!checked.ok) {
+    renderPending(checked.errorsByField, t);
+    return;
+  }
+
+  state = checked.config;
+  const res = checked.result;
+  latestResult = res;
+
+  storageRevision += 1;
+  savePersistedState(storageAdapter, state, storageRevision, preserveExistingV2);
+
+  updateFieldErrors({}, t);
+  setResultActionsEnabled(true);
+  if (el('pendingNotice')) el('pendingNotice').hidden = true;
+  if (el('heroCard')) el('heroCard').hidden = false;
+  if (el('payslipSheet')) el('payslipSheet').hidden = false;
+
+  renderToggles(state.annualGrossCents);
 
   // Hero & mobile summary
   const periodMap = { annual: 'yr', monthly: 'mo', fortnightly: '2wk', weekly: 'wk' };
@@ -380,24 +453,22 @@ el('tabInputs').onclick = () => setMobileTab('inputs');
 el('tabPayslip').onclick = () => setMobileTab('payslip');
 
 el('grossInput').oninput = e => {
-  state.annualGrossCents = eurosToCents(e.target.value, 0, MAX_ANNUAL_CENTS);
+  drafts.grossAnnualSalaryEur = e.target.value;
   render();
 };
 
 el('pensionInput').oninput = e => {
-  const num = Number(String(e.target.value).replace(/[^\d.]/g, ''));
-  state.pensionPct = Number.isFinite(num) ? Math.min(40, Math.max(0, num)) : 0;
+  drafts.pensionPct = e.target.value;
   render();
 };
 
 el('extraCreditsInput').oninput = e => {
-  state.extraCreditsCents = eurosToCents(e.target.value, 0, 5_000_000);
+  drafts.extraCreditsEur = e.target.value;
   render();
 };
 
 el('customSrcopInput').oninput = e => {
-  const raw = String(e.target.value).trim();
-  state.customSrcopCents = raw === '' ? null : eurosToCents(raw, FILING_STATUSES[state.status].srcopCents, MAX_ANNUAL_CENTS);
+  drafts.customSrcopEur = e.target.value;
   render();
 };
 
@@ -414,7 +485,8 @@ el('prsiTaperToggle').onchange = e => {
 for (const btn of document.querySelectorAll('[data-preset]')) {
   btn.onclick = () => {
     state.annualGrossCents = Number(btn.dataset.preset) * 100;
-    syncInputsFromState();
+    drafts.grossAnnualSalaryEur = centsToEurInput(state.annualGrossCents);
+    if (el('grossInput')) el('grossInput').value = drafts.grossAnnualSalaryEur;
     render();
   };
 }
@@ -451,44 +523,62 @@ for (const btn of document.querySelectorAll('[data-period]')) {
 
 el('sampleBtn').onclick = () => {
   const prev = { ...state };
+  const prevDrafts = { ...drafts };
   const { t } = getDict();
   state.annualGrossCents = DEFAULT_ANNUAL_CENTS;
   syncInputsFromState();
   render();
   showToast(t.sampleLoaded, () => {
     state = prev;
-    syncInputsFromState();
+    drafts = prevDrafts;
+    if (el('grossInput')) el('grossInput').value = drafts.grossAnnualSalaryEur;
+    if (el('pensionInput')) el('pensionInput').value = drafts.pensionPct;
+    if (el('extraCreditsInput')) el('extraCreditsInput').value = drafts.extraCreditsEur;
+    if (el('customSrcopInput')) el('customSrcopInput').value = drafts.customSrcopEur;
+    if (el('medicalCardToggle')) el('medicalCardToggle').checked = Boolean(state.medicalCard);
+    if (el('prsiTaperToggle')) el('prsiTaperToggle').checked = Boolean(state.prsiTaperCredit);
     render();
   });
 };
 
 el('clearGrossBtn').onclick = () => {
   const prev = { ...state };
+  const prevDrafts = { ...drafts };
   const { t } = getDict();
   state.annualGrossCents = 0;
-  syncInputsFromState();
+  drafts.grossAnnualSalaryEur = '0';
+  if (el('grossInput')) el('grossInput').value = '0';
   render();
   showToast(t.clearedDone, () => {
     state = prev;
-    syncInputsFromState();
+    drafts = prevDrafts;
+    if (el('grossInput')) el('grossInput').value = drafts.grossAnnualSalaryEur;
     render();
   });
 };
 
 el('resetBtn').onclick = () => {
   const prev = { ...state };
+  const prevDrafts = { ...drafts };
   const { t } = getDict();
   state = defaultState();
   syncInputsFromState();
   render();
   showToast(t.resetDone, () => {
     state = prev;
-    syncInputsFromState();
+    drafts = prevDrafts;
+    if (el('grossInput')) el('grossInput').value = drafts.grossAnnualSalaryEur;
+    if (el('pensionInput')) el('pensionInput').value = drafts.pensionPct;
+    if (el('extraCreditsInput')) el('extraCreditsInput').value = drafts.extraCreditsEur;
+    if (el('customSrcopInput')) el('customSrcopInput').value = drafts.customSrcopEur;
+    if (el('medicalCardToggle')) el('medicalCardToggle').checked = Boolean(state.medicalCard);
+    if (el('prsiTaperToggle')) el('prsiTaperToggle').checked = Boolean(state.prsiTaperCredit);
     render();
   });
 };
 
 el('copySummaryBtn').onclick = async () => {
+  if (!actionsAllowed || !latestResult) return;
   const { t } = getDict();
   const r = latestResult;
   const lines = [
@@ -507,10 +597,12 @@ el('copySummaryBtn').onclick = async () => {
 };
 
 el('printBtn').onclick = () => {
+  if (!actionsAllowed || !latestResult) return;
   window.print();
 };
 
 el('csvBtn').onclick = () => {
+  if (!actionsAllowed || !latestResult) return;
   const { t } = getDict();
   const r = latestResult;
   const rows = [

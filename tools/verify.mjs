@@ -39,10 +39,12 @@ test('(A) IE region-locked Beta UI supports en with safe fallback and hidden #la
 
 test('LAW_META & Budget 2025-2026 PAYE, USC, PRSI calculation accuracy and integer-cent conservation', () => {
   assert.equal(calc.LAW_META.region, 'IE');
-  assert.equal(calc.LAW_META.taxYear, '2025-2026');
-  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
-  assert.equal(calc.isReviewDue('2026-12-27T23:59:59Z'), false);
-  assert.equal(calc.isReviewDue('2027-01-01T00:00:00Z'), true);
+  assert.equal(calc.LAW_META.taxYear, '2026');
+  assert.equal(calc.LAW_META.effectiveFrom, '2026-01-01');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.ok(calc.LAW_META.authority && calc.LAW_META.officialUrl);
+  assert.equal(calc.isReviewDue('2027-01-14T23:59:59Z'), false);
+  assert.equal(calc.isReviewDue('2027-01-15T00:00:00Z'), true);
 
   // Single EUR 55,000 in 2026 (PRSI 4.35%):
   // PAYE: 20% * 44,000 = 8,800 + 40% * 11,000 = 4,400 => 13,200 - 4,000 credits = 9,200.00
@@ -437,4 +439,91 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('strict validation blocks invalid drafts without silent clamping (IE-PAYE-USC-P1-001)', () => {
+  const base = {
+    taxYear: '2026', status: 'single', prsiKey: '4.35', period: 'monthly',
+    grossAnnualSalaryEur: '55000', pensionPct: '0', extraCreditsEur: '0',
+    customSrcopEur: '', medicalCard: false, prsiTaperCredit: true
+  };
+  assert.equal(calc.evaluateStrict(base).ok, true);
+  assert.equal(calc.evaluateStrict({ ...base, grossAnnualSalaryEur: '0' }).result.netCents, 0);
+  assert.equal(calc.evaluateStrict({ ...base, grossAnnualSalaryEur: '55,000.00' }).result.netCents, 4_222_468);
+  assert.equal(calc.evaluateStrict({ ...base, grossAnnualSalaryEur: '1000000' }).ok, true);
+  for (const badGross of ['', '-500', '9999999999', '1000000.01', '55000.123', '12x3', '1,23']) {
+    const res = calc.evaluateStrict({ ...base, grossAnnualSalaryEur: badGross });
+    assert.equal(res.ok, false, `Expected reject for gross="${badGross}"`);
+    assert.equal(res.actionsAllowed, false);
+    assert.equal(res.errorField, 'grossAnnualSalaryEur');
+  }
+  for (const badPension of ['', '-1', '40.1', '5.55']) {
+    const res = calc.evaluateStrict({ ...base, pensionPct: badPension });
+    assert.equal(res.ok, false, `Expected reject for pension="${badPension}"`);
+    assert.equal(res.errorField, 'pensionPct');
+  }
+  for (const badExtra of ['', '-10', '50000.01']) {
+    const res = calc.evaluateStrict({ ...base, extraCreditsEur: badExtra });
+    assert.equal(res.ok, false, `Expected reject for extraCredits="${badExtra}"`);
+    assert.equal(res.errorField, 'extraCreditsEur');
+  }
+  for (const badCustom of ['-1', '1000000.01']) {
+    const res = calc.evaluateStrict({ ...base, customSrcopEur: badCustom });
+    assert.equal(res.ok, false, `Expected reject for customSrcop="${badCustom}"`);
+    assert.equal(res.errorField, 'customSrcopEur');
+  }
+  assert.equal(calc.evaluateStrict({ ...base, customSrcopEur: '0' }).result.payeCents, 1_800_000);
+});
+
+test('non-destructive state v1 <-> v2 migration, corrupt/future v2 preservation, and rollback round-trip', () => {
+  const mem = () => {
+    const map = new Map();
+    return {
+      getItem: k => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+      removeItem: k => map.delete(k),
+      map
+    };
+  };
+  const s = mem();
+  const initialV1 = {
+    taxYear: '2025', status: 'marriedOne', prsiKey: '4.1', period: 'weekly',
+    annualGrossCents: 6_850_050, pensionPct: 7.5, extraCreditsCents: 100_000,
+    medicalCard: true, prsiTaperCredit: false, customSrcopCents: 5_000_000
+  };
+  s.setItem(calc.STORAGE_KEYS.stateV1, JSON.stringify(initialV1));
+  const mig1 = calc.loadPersistedState(s, calc.normalizeConfig({}));
+  assert.equal(mig1.status, 'migrated');
+  assert.deepEqual(mig1.config, initialV1);
+  assert.equal(s.getItem(calc.STORAGE_KEYS.stateV1), JSON.stringify(initialV1));
+
+  // Mutate on v2, verify lossless mirror to v1, simulate rollback to v1, edit on v1, re-upgrade to v2
+  const editedV2 = { ...mig1.config, taxYear: '2026', prsiKey: '4.35', annualGrossCents: 7_200_000 };
+  assert.equal(calc.savePersistedState(s, editedV2, 2, false), true);
+  s.removeItem(calc.STORAGE_KEYS.stateV2);
+  const rolledBackV1 = JSON.parse(s.getItem(calc.STORAGE_KEYS.stateV1));
+  assert.deepEqual(rolledBackV1, editedV2);
+  const v1PostRollback = { ...rolledBackV1, extraCreditsCents: 200_000 };
+  s.setItem(calc.STORAGE_KEYS.stateV1, JSON.stringify(v1PostRollback));
+  const mig2 = calc.loadPersistedState(s, calc.normalizeConfig({}));
+  assert.equal(mig2.status, 'migrated');
+  assert.deepEqual(mig2.config, v1PostRollback);
+
+  // Corrupt v2 & future v2 must be preserved untouched
+  const cStore = mem();
+  cStore.setItem(calc.STORAGE_KEYS.stateV1, JSON.stringify(initialV1));
+  cStore.setItem(calc.STORAGE_KEYS.stateV2, '{corrupt');
+  const cRes = calc.loadPersistedState(cStore, calc.normalizeConfig({}));
+  assert.equal(cRes.status, 'corrupt-v2-preserved');
+  assert.equal(cRes.preserveV2, true);
+  assert.equal(cStore.getItem(calc.STORAGE_KEYS.stateV2), '{corrupt');
+
+  const fStore = mem();
+  const futureDoc = JSON.stringify({ schemaVersion: 99, revision: 1, state: {} });
+  fStore.setItem(calc.STORAGE_KEYS.stateV2, futureDoc);
+  const fRes = calc.loadPersistedState(fStore, calc.normalizeConfig({}));
+  assert.equal(fRes.status, 'unsupported-future-schema-preserved');
+  assert.equal(fRes.preserveV2, true);
+  assert.equal(calc.savePersistedState(fStore, editedV2, 2, fRes.preserveV2), false);
+  assert.equal(fStore.getItem(calc.STORAGE_KEYS.stateV2), futureDoc);
 });

@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -75,10 +77,12 @@
 
           <div class="field-group">
             <label for="grossInput" class="field-label" data-text="grossInputLabel">Annual Gross Salary (EUR)</label>
-            <div class="input-box">
+            <div class="input-box" id="grossInputBox">
               <span class="currency-prefix" aria-hidden="true">€</span>
-              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="55000" placeholder="55000">
+              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="55000" placeholder="55000" aria-describedby="grossRangeHint">
             </div>
+            <small id="grossRangeHint" class="hint" data-text="grossRangeHint">Range: €0 to €1,000,000 (up to 2 decimals).</small>
+            <small id="grossInputError" class="field-error" role="alert" hidden></small>
             <div class="preset-row" role="group" aria-label="Quick salary presets">
               <button type="button" class="preset-btn" data-preset="35000">€35k</button>
               <button type="button" class="preset-btn" data-preset="44000">€44k</button>
@@ -127,29 +131,32 @@
             <div class="grid-2-inputs">
               <div class="field-group">
                 <label for="pensionInput" class="field-label" data-text="pensionLabel">Pension Contribution (% of gross)</label>
-                <div class="input-box">
+                <div class="input-box" id="pensionInputBox">
                   <input id="pensionInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
                   <span class="unit-suffix" aria-hidden="true">%</span>
                 </div>
+                <small id="pensionInputError" class="field-error" role="alert" hidden></small>
                 <small class="hint" data-text="pensionHint">Reduces PAYE taxable income only (not USC or PRSI).</small>
               </div>
 
               <div class="field-group">
                 <label for="extraCreditsInput" class="field-label" data-text="extraCreditsLabel">Extra Annual Tax Credits (EUR)</label>
-                <div class="input-box">
+                <div class="input-box" id="extraCreditsInputBox">
                   <span class="currency-prefix" aria-hidden="true">€</span>
                   <input id="extraCreditsInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="0" placeholder="0">
                 </div>
+                <small id="extraCreditsInputError" class="field-error" role="alert" hidden></small>
                 <small class="hint" data-text="extraCreditsHint">e.g. Rent Tax Credit (€1,000 single / €2,000 married) or flat-rate expenses.</small>
               </div>
             </div>
 
             <div class="field-group">
               <label for="customSrcopInput" class="field-label" data-text="customSrcopLabel">Custom 20% Rate Band (EUR, blank = standard)</label>
-              <div class="input-box">
+              <div class="input-box" id="customSrcopInputBox">
                 <span class="currency-prefix" aria-hidden="true">€</span>
                 <input id="customSrcopInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="" placeholder="Standard">
               </div>
+              <small id="customSrcopInputError" class="field-error" role="alert" hidden></small>
             </div>
 
             <label class="check-row">
@@ -171,7 +178,12 @@
           <div id="printProfileLine" class="print-meta"></div>
         </div>
 
-        <div class="card hero-card" aria-live="polite">
+        <div id="pendingNotice" class="card pending-card" role="alert" hidden>
+          <strong data-text="pendingTitle">Calculation paused</strong>
+          <p data-text="pendingBody">Fix the highlighted input field to update take-home pay, breakdown, and exports.</p>
+        </div>
+
+        <div id="heroCard" class="card hero-card" aria-live="polite">
           <div class="hero-top">
             <div>
               <span class="field-label" data-text="heroNetLabel">Estimated Net Take-Home</span>
@@ -350,7 +362,7 @@
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-paye-usc&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ie-paye-usc&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
